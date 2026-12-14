@@ -374,6 +374,169 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  }});
  // Web Audio: generated ambience and short slap echo. No audio files.
  const audio={ctx:null,master:null,started:false,start(){if(this.started)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;this.ctx=new C();this.master=this.ctx.createGain();this.master.gain.value=.12;this.master.connect(this.ctx.destination);const osc=this.ctx.createOscillator(),gain=this.ctx.createGain(),filter=this.ctx.createBiquadFilter();osc.type='sine';osc.frequency.value=58;filter.type='lowpass';filter.frequency.value=120;gain.gain.value=.08;osc.connect(filter);filter.connect(gain);gain.connect(this.master);osc.start();this.started=true;},slap(){if(!this.ctx)this.start();if(!this.ctx)return;const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain(),d=this.ctx.createDelay(.4),fb=this.ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(55,t+.12);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);d.delayTime.value=.13;fb.gain.value=.2;o.connect(g);g.connect(this.master);g.connect(d);d.connect(fb);fb.connect(d);d.connect(this.master);o.start(t);o.stop(t+.24);}};
+
+ // NEON ARCADE: all geometry, carpet, cabinet pixel art, prizes and sounds are generated locally.
+ const arcadeRoot=new THREE.Group();arcadeRoot.name='Neon Arcade';scene.object3D.add(arcadeRoot);
+ const mat=(color,metalness=0,roughness=.6,emissive=0x000000,intensity=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:intensity});
+ const mesh=(geo,material,pos,rot)=>{const m=new THREE.Mesh(geo,material);m.position.copy(pos);if(rot)m.rotation.set(rot.x||0,rot.y||0,rot.z||0);m.castShadow=true;m.receiveShadow=true;arcadeRoot.add(m);return m;};
+ const box=(w,h,d,material,pos)=>mesh(new THREE.BoxGeometry(w,h,d),material,pos);
+ const neon=(color)=>mat(color,.25,.25,color,1.8);
+ // Canvas carpet with speckled fibers and repeating arcade motifs.
+ const carpet=document.createElement('canvas');carpet.width=512;carpet.height=512;const cg=carpet.getContext('2d');
+ cg.fillStyle='#17142a';cg.fillRect(0,0,512,512);
+ for(let i=0;i<18000;i++){cg.fillStyle=Math.random()>.5?'rgba(96,75,145,.22)':'rgba(5,7,20,.3)';cg.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*3,1);}
+ for(let x=0;x<512;x+=64){cg.strokeStyle='rgba(35,220,255,.18)';cg.lineWidth=3;cg.beginPath();cg.moveTo(x,0);cg.lineTo(x,512);cg.stroke();}
+ const carpetTex=new THREE.CanvasTexture(carpet);carpetTex.wrapS=carpetTex.wrapT=THREE.RepeatWrapping;carpetTex.repeat.set(5,7);
+ const arcadeFloor=box(10,.12,14,new THREE.MeshStandardMaterial({map:carpetTex,roughness:1}),V(13.5,4.02,0));
+ // Open front at x=8.4; rear and side walls enclose the upper-floor arcade.
+ box(.22,3.1,14,mat(0x171629,.15,.55),V(18.45,5.55,0));
+ box(10,3.1,.22,mat(0x171629,.15,.55),V(13.5,5.55,-6.9));
+ box(10,3.1,.22,mat(0x171629,.15,.55),V(13.5,5.55,6.9));
+ // Neon wall rails and a glowing sign over the open entrance.
+ [-6.35,6.35].forEach(z=>box(9.6,.055,.055,neon(0x00eaff),V(13.4,6.75,z)));
+ box(.055,.055,13,neon(0xff28c8),V(18.28,6.8,0));
+ box(5.8,.72,.12,mat(0x101326,.35,.3),V(13.1,7.05,-6.73));
+ // Canvas neon title.
+ const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=256;const sg=signCanvas.getContext('2d');
+ sg.fillStyle='#0b1024';sg.fillRect(0,0,1024,256);sg.shadowColor='#00eaff';sg.shadowBlur=28;sg.font='bold 112px Arial';sg.textAlign='center';sg.fillStyle='#e7ffff';sg.fillText('NEON ARCADE',512,160);
+ const signTex=new THREE.CanvasTexture(signCanvas);mesh(new THREE.PlaneGeometry(5.6,.7),new THREE.MeshBasicMaterial({map:signTex,transparent:false}),V(13.1,7.05,-6.65),{y:0});
+ // Pixel-art arcade cabinet screens: every screen gets its own animated canvas.
+ const cabinetScreens=[];
+ function makePixelScreen(seed){
+  const cv=document.createElement('canvas');cv.width=160;cv.height=120;const ctx=cv.getContext('2d');
+  const palette=['#00eaff','#ff4fc8','#ffdf4f','#72ff8c','#9a75ff'];
+  function draw(frame){ctx.fillStyle='#070b1d';ctx.fillRect(0,0,160,120);ctx.fillStyle=palette[seed%palette.length];ctx.fillRect(0,0,160,7);
+   for(let i=0;i<18;i++){const x=(i*29+frame*(i%3+1)*2+seed*13)%160,y=(i*17+seed*9)%108;ctx.fillStyle=palette[(i+seed+frame>>2)%palette.length];ctx.fillRect(x,y,5+(i%4)*3,5+(i%3)*3);}
+   ctx.fillStyle='#fff';ctx.font='bold 12px monospace';ctx.fillText(['SPACE RAID','PIXEL RACE','BLOCK DROP','ALIEN BLAST'][seed%4],8,18);
+   ctx.fillStyle='#fff';ctx.fillRect((frame*3+seed*17)%150,100,10,4);
+  }
+  draw(0);const tex=new THREE.CanvasTexture(cv);tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestFilter;cabinetScreens.push({cv,ctx,tex,draw,frame:0,seed});return tex;
+ }
+ const cabinetBody=mat(0x25283c,.55,.35),cabinetEdge=mat(0x090d19,.35,.32),cabinetGlow=neon(0xff3dbf);
+ for(let row=0;row<2;row++)for(let i=0;i<4;i++){
+  const z=-4.8+i*2.9,x=row===0?10.1:15.1,y=4.95;
+  box(1.15,1.95,.95,cabinetBody,V(x,y,z));
+  box(1.22,.12,1.02,cabinetGlow,V(x,y+1.02,z));
+  box(.86,.66,.045,cabinetEdge,V(x-.02,y+.42,z-.49));
+  const tex=makePixelScreen(i+row*4),screen=new THREE.Mesh(new THREE.PlaneGeometry(.78,.56),new THREE.MeshBasicMaterial({map:tex}));screen.position.set(x-.02,y+.43,z-.515);arcadeRoot.add(screen);
+  box(.84,.045,.4,mat(0x111827,.3,.3),V(x,y-.08,z-.5));
+  [-.23,0,.23].forEach((dx,k)=>{const button=mesh(new THREE.SphereGeometry(.055,12,8),neon([0xff4fc8,0x00eaff,0xffdf4f][k]),V(x+dx,y-.02,z-.58));});
+  const stick=mesh(new THREE.CylinderGeometry(.035,.05,.18,12),mat(0xd4e4ee,.8,.25),V(x-.32,y-.01,z-.56));stick.rotation.z=.18;
+ }
+ // Prize counter at the rear-right with glowing shelves and colorful prizes.
+ box(3.4,1.05,.85,mat(0x24243c,.45,.28),V(16.55,4.62,-5.65));
+ box(3.5,.08,.9,neon(0xffb52e),V(16.55,5.18,-5.65));
+ const prizeColors=[0xff5a9e,0x52d9ff,0xffd34e,0x8eff87,0xb28bff];
+ for(let i=0;i<10;i++){const z=-6.65+(i%5)*.48,x=15.45+Math.floor(i/5)*1.1,y=5.55+(i%2)*.18;mesh(i%2?new THREE.SphereGeometry(.19,12,10):new THREE.BoxGeometry(.32,.32,.32),mat(prizeColors[i%5],.05,.7),V(x,y,z));}
+ // Basketball cage, backboard, rim, net and illuminated digital scoreboard.
+ const hoopCenter=V(13.65,5.65,-3.1);
+ box(1.8,2.25,1.65,mat(0x17202c,.45,.38),V(14.55,5.18,-3.1));
+ box(.12,1.25,1.45,mat(0x9ceeff,.3,.2,0x38cfff,.65),V(14.12,6.45,-3.1));
+ box(.08,.12,.8,mat(0xffffff,.1,.2),V(14.03,6.45,-3.1));
+ const rim=mesh(new THREE.TorusGeometry(.43,.055,12,40),mat(0xff6c2f,.55,.28,0xff3a12,1.3),V(13.65,5.65,-3.1));rim.rotation.x=Math.PI/2;
+ for(let i=0;i<12;i++){const a=i*Math.PI/6;const n=mesh(new THREE.CylinderGeometry(.008,.008,.62,5),mat(0xe6f4ff,.3,.4),V(13.65+Math.cos(a)*.39,5.33,-3.1+Math.sin(a)*.39));}
+ // Cage rails and ramp return lane.
+ [-4.2,-2].forEach(z=>box(2.7,1.4,.055,mat(0x7dddf0,.75,.2),V(13.3,4.85,z)));
+ box(2.7,.055,2.2,mat(0x394b5c,.7,.35),V(13.3,4.12,-3.1));
+ const ramp=box(2.25,.08,2.9,mat(0x788b98,.8,.3),V(12.25,4.28,-3.1));ramp.rotation.z=-.15;
+ // Scoreboard canvas with live score.
+ const scoreCanvas=document.createElement('canvas');scoreCanvas.width=512;scoreCanvas.height=192;const sc=scoreCanvas.getContext('2d');
+ function paintScore(){sc.fillStyle='#050a18';sc.fillRect(0,0,512,192);sc.strokeStyle='#00eaff';sc.lineWidth=9;sc.strokeRect(6,6,500,180);sc.fillStyle='#9afffa';sc.font='bold 42px monospace';sc.textAlign='center';sc.fillText('HOOP CHALLENGE',256,56);sc.fillStyle='#ffdf4f';sc.font='bold 88px monospace';sc.fillText(String(arcadeScore).padStart(2,'0'),256,150);}
+ let arcadeScore=0;paintScore();const scoreTex=new THREE.CanvasTexture(scoreCanvas);
+ mesh(new THREE.PlaneGeometry(1.65,.62),new THREE.MeshBasicMaterial({map:scoreTex}),V(14.35,7.05,-3.1));
+ // Three hand-grabbable basketballs with independent velocity and automatic return after a score.
+ const basketballs=[];
+ const ballMat=mat(0xe87524,.05,.72);
+ function spawnBall(pos){const group=new THREE.Group();group.position.copy(pos);arcadeRoot.add(group);
+  const sphere=new THREE.Mesh(new THREE.SphereGeometry(.22,24,18),ballMat);group.add(sphere);
+  const seamMat=mat(0x21170f,.05,.8);for(let a=0;a<3;a++){const seam=new THREE.Mesh(new THREE.TorusGeometry(.218,.009,5,32),seamMat);seam.rotation.set(a*.9,a*.7,a*.55);group.add(seam);}
+  basketballs.push({group,velocity:V(),held:null,prevY:pos.y,scored:false,returnTimer:0,spawn:pos.clone()});return group;
+ }
+ [V(10.85,4.45,-3.8),V(10.85,4.45,-3.1),V(10.85,4.45,-2.4)].forEach(spawnBall);
+ // Claw machine glass cabinet, internal prizes, overhead track, claw, joystick and drop button.
+ const clawBase=V(13.25,4.1,3.25);
+ box(3.1,.16,3.2,mat(0x263343,.65,.3),V(13.25,4.18,3.25));
+ box(3.1,.16,3.2,mat(0x263343,.65,.3),V(13.25,6.85,3.25));
+ const glass= new THREE.MeshPhysicalMaterial({color:0x9defff,metalness:.15,roughness:.06,transparent:true,opacity:.16,side:THREE.DoubleSide});
+ // Glass side/rear/front panels.
+ box(.06,2.55,3.15,glass,V(11.72,5.48,3.25));
+ box(.06,2.55,3.15,glass,V(14.78,5.48,3.25));
+ box(3.0,2.55,.06,glass,V(13.25,5.48,1.68));
+ box(3.0,2.55,.06,glass,V(13.25,5.48,4.82));
+ // Visible top rails and claw trolley.
+ box(2.8,.1,.12,mat(0x8b9ba8,.85,.25),V(13.25,6.68,3.25));
+ box(.12,.1,2.8,mat(0x8b9ba8,.85,.25),V(13.25,6.68,3.25));
+ const clawGroup=new THREE.Group();arcadeRoot.add(clawGroup);
+ const cable=mesh(new THREE.CylinderGeometry(.025,.025,1,8),mat(0xd5e1e8,.85,.25),V(13.25,6.2,3.25));
+ const clawHub=mesh(new THREE.SphereGeometry(.13,12,10),mat(0xe4edf2,.85,.25),V(13.25,5.7,3.25));
+ const clawFingers=[];
+ for(let i=0;i<3;i++){const finger=mesh(new THREE.CylinderGeometry(.035,.055,.55,8),mat(0xc8d3dc,.8,.28),V(13.25,5.42,3.25));finger.rotation.z=(i-1)*.55;clawFingers.push(finger);}
+ const plushes=[];
+ for(let i=0;i<12;i++){const isSphere=i%2===0,geo=isSphere?new THREE.SphereGeometry(.2,14,12):new THREE.BoxGeometry(.36,.36,.36);const m=mesh(geo,mat(prizeColors[i%5],.02,.8));m.position.set(12.2+(i%4)*.68,4.48+Math.floor(i/4)*.42,2.15+Math.floor(i/4)*.72);plushes.push({mesh:m,held:false,available:true});}
+ // Front control panel: physical joystick on a pivot and a large red drop button.
+ box(.55,.2,1.5,mat(0x202b3b,.65,.3),V(11.35,4.42,3.25));
+ const stickBase=mesh(new THREE.CylinderGeometry(.2,.24,.09,18),mat(0x8797a5,.8,.28),V(11.05,4.56,3.25));
+ const stickRod=mesh(new THREE.CylinderGeometry(.055,.075,.38,12),mat(0xe4e9ef,.8,.25),V(11.05,4.76,3.25));
+ const stickKnob=mesh(new THREE.SphereGeometry(.14,16,12),neon(0x22eaff),V(11.05,4.96,3.25));
+ const dropButton=mesh(new THREE.CylinderGeometry(.22,.25,.16,20),neon(0xff263d),V(11.48,4.58,3.72));
+ // Prize chute opening and tray.
+ box(.72,.45,.65,mat(0x101722,.55,.3),V(11.42,4.35,4.45));
+ box(.82,.07,.72,mat(0x8fa1ae,.8,.25),V(11.42,4.1,4.45));
+ const chutePrize=mesh(new THREE.BoxGeometry(.34,.34,.34),mat(0xff5a9e,.02,.8),V(11.42,4.3,4.45));chutePrize.visible=false;
+ const clawState={x:13.25,z:3.25,y:5.72,mode:'idle',timer:0,target:null,buttonWas:false};
+ function arcadeBeep(kind){
+  if(!audio.ctx)audio.start();if(!audio.ctx)return;const ctx=audio.ctx,now=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
+  o.connect(g);g.connect(audio.master);o.type=kind==='score'?'sine':'square';
+  o.frequency.setValueAtTime(kind==='score'?880:kind==='grab'?520:190,now);
+  o.frequency.exponentialRampToValueAtTime(kind==='score'?1320:kind==='grab'?760:75,now+.22);
+  g.gain.setValueAtTime(.22,now);g.gain.exponentialRampToValueAtTime(.001,now+.32);o.start(now);o.stop(now+.34);
+ }
+ // Runtime interaction: grip pickup/throw, rim scoring, conveyor-style ball return, joystick and claw button.
+ const arcadeClock=new THREE.Clock();let arcadeElapsed=0;
+ function handEntries(){const out=[];if(!scene.is('vr-mode'))return out;for(const side of ['left','right']){const el=document.querySelector('#'+side+'Controller');if(!el||!el.object3D.visible)continue;const p=V();el.object3D.getWorldPosition(p);const hp=el.components['hand-push'];out.push({el,p,hp,velocity:hp&&hp.lastVelocity?hp.lastVelocity:V(),source:null});}const session=scene.renderer&&scene.renderer.xr&&scene.renderer.xr.getSession();if(session)for(const src of session.inputSources){if(src.gamepad&&src.handedness){const e=out.find(h=>h.el===document.querySelector(src.handedness==='left'?'#leftController':'#rightController'));if(e)e.source=src;}}return out;}
+ function animateArcade(){
+  const dt=Math.min(.04,arcadeClock.getDelta());arcadeElapsed+=dt;
+  cabinetScreens.forEach(s=>{s.frame+=1;s.draw(s.frame);s.tex.needsUpdate=true;});
+  const hands=handEntries();
+  basketballs.forEach(b=>{
+   if(b.held){const h=b.held; b.group.position.copy(h.p).add(V(0,-.12,-.28));const pressed=h.source&&h.source.gamepad&&h.source.gamepad.buttons[1]&&h.source.gamepad.buttons[1].pressed;if(!pressed){b.velocity.copy(h.velocity).multiplyScalar(1.25);b.held=null;arcadeBeep('grab');}return;}
+   for(const h of hands){const pressed=h.source&&h.source.gamepad&&h.source.gamepad.buttons[1]&&h.source.gamepad.buttons[1].pressed;if(pressed&&h.p.distanceTo(b.group.position)<.48){b.held=h;break;}}
+   if(b.held)return;
+   b.prevY=b.group.position.y;b.velocity.y-=9.8*dt;b.group.position.addScaledVector(b.velocity,dt);b.velocity.multiplyScalar(.995);
+   const p=b.group.position;
+   // Detect a downward crossing through the horizontal rim opening.
+   if(!b.scored&&b.prevY>5.65&&p.y<=5.65&&Math.abs(p.x-hoopCenter.x)<.31&&Math.abs(p.z-hoopCenter.z)<.31){
+    b.scored=true;arcadeScore++;paintScore();scoreTex.needsUpdate=true;arcadeBeep('score');b.returnTimer=2.1;
+   }
+   if(b.scored){b.returnTimer-=dt;if(b.returnTimer>0){p.x-=1.25*dt;p.y=Math.max(4.42,p.y);p.z=hoopCenter.z;}else{p.copy(b.spawn);b.velocity.set(0,0,0);b.scored=false;}}
+   else if(p.y<4.36&&p.x>10.2&&p.x<14.2&&p.z>-4.5&&p.z<-1.7){p.y=4.36;b.velocity.y=Math.abs(b.velocity.y)*.42;b.velocity.x*=.7;b.velocity.z*=.7;}
+   if(p.y<3.8||p.length()>45){p.copy(b.spawn);b.velocity.set(0,0,0);}
+  });
+  // Joystick follows nearby VR hand movement in X/Z and drives the overhead trolley.
+  let joystickTouch=null;
+  hands.forEach(h=>{if(h.p.distanceTo(V(11.05,4.96,3.25))<.52)joystickTouch=h;});
+  if(joystickTouch){
+   const h=joystickTouch.p;clawState.x=THREE.MathUtils.clamp(13.25+(h.y-4.96)*1.25,12.05,14.45);
+   clawState.z=THREE.MathUtils.clamp(3.25+(h.z-3.25)*1.25,2.05,4.45);
+   stickRod.position.set(11.05+(clawState.x-13.25)*.16,4.76,3.25+(clawState.z-3.25)*.16);
+   stickKnob.position.set(11.05+(clawState.x-13.25)*.16,4.96+(h.y-4.96)*.12,3.25+(clawState.z-3.25)*.16);
+  }else{stickRod.position.lerp(V(11.05,4.76,3.25),.12);stickKnob.position.lerp(V(11.05,4.96,3.25),.12);}
+  // Slap the red button to lower, close, lift, and release the claw.
+  const buttonHand=hands.find(h=>h.p.distanceTo(V(11.48,4.58,3.72))<.42&&h.velocity.length()>.6);
+  if(buttonHand&&clawState.mode==='idle'){clawState.mode='down';clawState.timer=0;arcadeBeep('button');}
+  if(clawState.mode!=='idle'){
+   clawState.timer+=dt;
+   if(clawState.mode==='down'){clawState.y=Math.max(4.72,5.72-clawState.timer*2.1);if(clawState.y<=4.73){let best=null,dist=.8;plushes.forEach(pr=>{if(!pr.available)return;const d=pr.mesh.position.distanceTo(V(clawState.x,4.65,clawState.z));if(d<dist){dist=d;best=pr;}});clawState.target=best;if(best){best.held=true;best.available=false;arcadeBeep('grab');}clawState.mode='up';clawState.timer=0;}}
+   else if(clawState.mode==='up'){clawState.y=Math.min(5.72,4.72+clawState.timer*1.8);if(clawState.y>=5.7){clawState.mode='deliver';clawState.timer=0;}}
+   else if(clawState.mode==='deliver'){const target=clawState.target;if(target){const t=clawState.timer;target.mesh.position.lerp(V(11.42,4.65,4.45),Math.min(1,dt*2.8));if(t>.65){target.held=false;target.mesh.position.set(11.42,4.48,4.45);chutePrize.visible=true;clawState.target=null;clawState.mode='idle';arcadeBeep('score');}}else{clawState.mode='idle';}}
+  }
+  cable.position.set(clawState.x,(6.68+clawState.y)/2,clawState.z);cable.scale.y=Math.max(.1,6.68-clawState.y);
+  clawHub.position.set(clawState.x,clawState.y,clawState.z);clawFingers.forEach((f,i)=>{f.position.set(clawState.x+Math.cos(i*2.094)*.16,clawState.y-.28,clawState.z+Math.sin(i*2.094)*.16);});
+  // A won plush can be picked up with grip and carried away from the prize chute.
+  if(chutePrize.visible){const h=hands.find(h=>h.source&&h.source.gamepad&&h.source.gamepad.buttons[1]&&h.source.gamepad.buttons[1].pressed&&h.p.distanceTo(chutePrize.position)<.48);if(h){chutePrize.position.copy(h.p).add(V(0,-.12,-.28));}}
+ }
+ scene.addEventListener('loaded',()=>{if(!scene.__arcadeLoop){scene.__arcadeLoop=true;scene.addEventListener('tick',animateArcade);}});
+
  document.addEventListener('pointerdown',()=>audio.start(),{once:true});document.querySelector('#vr').addEventListener('click',()=>{audio.start();scene.enterVR();});
  scene.addEventListener('enter-vr',()=>{audio.start();rig.components['gorilla-move'].velocity.set(0,0,0);});
  // Reduce GPU load on mobile Quest while keeping crisp edges.
