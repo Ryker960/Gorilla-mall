@@ -366,6 +366,97 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  AFRAME.registerComponent('avatar-follow',{tick(){updateAvatar();}});scene.setAttribute('avatar-follow','');
  const mirrorLabel=document.createElement('a-text');mirrorLabel.setAttribute('value','FULL-LENGTH MIRROR');mirrorLabel.setAttribute('position','-12.25 4.72 -16.35');mirrorLabel.setAttribute('align','center');mirrorLabel.setAttribute('color','#d9f8ff');mirrorLabel.setAttribute('width','4');scene.appendChild(mirrorLabel);
 
+
+ // CLOTHING + HAT BOUTIQUE: procedural shelves, accessories, grip equipping and slap dye station.
+ const boutique=new THREE.Group();boutique.name='Procedural clothing boutique';scene.object3D.add(boutique);
+ const storeCenter=V(-12.25,0,-10.9);
+ const woodMat=new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(document.querySelector('#woodCanvas')),color:0xc59a69,roughness:.68});
+ const stoneMat=new THREE.MeshStandardMaterial({color:0xdce3e8,roughness:.28,metalness:.08});
+ const goldMetal=new THREE.MeshStandardMaterial({color:0xc6a36b,metalness:.82,roughness:.25});
+ const darkMetal=new THREE.MeshStandardMaterial({color:0x222a32,metalness:.72,roughness:.3});
+ const glassMatBoutique=new THREE.MeshPhysicalMaterial({color:0xc9efff,transparent:true,opacity:.22,roughness:.08,metalness:.12});
+ const neonMat=new THREE.MeshStandardMaterial({color:0xff8ad8,emissive:0xff3ebd,emissiveIntensity:2.1,roughness:.25});
+ const shelfLight=new THREE.MeshStandardMaterial({color:0xfff1cf,emissive:0xffd58b,emissiveIntensity:1.4});
+ function bMesh(parent,geo,mat,pos,scale,rot){const m=new THREE.Mesh(geo,mat);m.position.copy(pos);if(scale)m.scale.copy(scale);if(rot)m.rotation.set(rot.x,rot.y,rot.z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+ function bBox(parent,w,h,d,mat,x,y,z){return bMesh(parent,new THREE.BoxGeometry(w,h,d),mat,V(x,y,z));}
+ function bCylinder(parent,r1,r2,h,mat,x,y,z,segments=24){return bMesh(parent,new THREE.CylinderGeometry(r1,r2,h,segments),mat,V(x,y,z));}
+ // Boutique footprint beside the existing entrance mirror; front is toward +Z.
+ bBox(boutique,7.6,.12,7.1,woodMat,storeCenter.x,.03,storeCenter.z);
+ bBox(boutique,7.6,.16,.18,darkMetal,storeCenter.x,3.45,storeCenter.z-3.5);
+ bBox(boutique,.16,3.45,7.1,darkMetal,storeCenter.x-3.8,1.72,storeCenter.z);
+ bBox(boutique,.16,3.45,7.1,darkMetal,storeCenter.x+3.8,1.72,storeCenter.z);
+ // Open storefront, marble inset, wood plinth and glowing perimeter trim.
+ bBox(boutique,7.25,.035,6.7,stoneMat,storeCenter.x,.115,storeCenter.z);
+ for(const x of [-3.55,3.55])bBox(boutique,.055,3.15,.055,goldMetal,storeCenter.x+x,1.6,storeCenter.z+3.36);
+ bBox(boutique,7.15,.08,.08,neonMat,storeCenter.x,3.12,storeCenter.z+3.36);
+ // Neon sign and ceiling lights.
+ bBox(boutique,3.6,.82,.09,darkMetal,storeCenter.x,3.02,storeCenter.z+3.27);
+ const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=256;const sg=signCanvas.getContext('2d');sg.fillStyle='#101522';sg.fillRect(0,0,1024,256);sg.shadowColor='#ff5ac8';sg.shadowBlur=34;sg.font='bold 112px Arial';sg.textAlign='center';sg.fillStyle='#ffd6f1';sg.fillText('APE & THREAD',512,158);sg.shadowBlur=0;sg.strokeStyle='#ff65c9';sg.lineWidth=8;sg.strokeRect(12,12,1000,232);
+ const signTex=new THREE.CanvasTexture(signCanvas);signTex.colorSpace=THREE.SRGBColorSpace;bMesh(boutique,new THREE.PlaneGeometry(3.45,.72),new THREE.MeshBasicMaterial({map:signTex,transparent:true}),V(storeCenter.x,3.02,storeCenter.z+3.21));
+ for(let x=-2;x<=2;x+=2)bMesh(boutique,new THREE.BoxGeometry(.9,.035,.16),shelfLight,V(storeCenter.x+x,3.28,storeCenter.z-.5));
+ // Illuminated wall shelves and clothing rails.
+ for(const side of [-1,1]){
+  const sx=storeCenter.x+side*2.65;
+  for(let level=0;level<3;level++){const y=.85+level*.78;bBox(boutique,1.55,.11,.62,woodMat,sx,y,storeCenter.z-.95);bBox(boutique,1.48,.025,.54,shelfLight,sx,y+.075,storeCenter.z-.95);bBox(boutique,1.55,.035,.05,goldMetal,sx,y-.06,storeCenter.z-.64);}
+  bCylinder(boutique,.035,.035,2.55,goldMetal,sx,1.65,storeCenter.z+.85,16);
+  bCylinder(boutique,.045,.045,1.6,darkMetal,sx,2.85,storeCenter.z+.85,16);
+  for(let k=0;k<4;k++){const hanger=bMesh(boutique,new THREE.TorusGeometry(.17,.018,6,20,Math.PI),goldMetal,V(sx+(k-1.5)*.32,2.35,storeCenter.z+.85));hanger.rotation.x=Math.PI/2;}
+ }
+ // Hanging procedural shirts on both racks.
+ const fabricColors=[0x53b6b0,0xf07ba5,0x8c9ff0,0xe6b95d,0xe8e8e8,0x453f59];
+ for(let side of [-1,1])for(let k=0;k<3;k++){const x=storeCenter.x+side*2.65+(k-1)*.34,z=storeCenter.z+.85;const clothMat=new THREE.MeshStandardMaterial({color:fabricColors[(k+(side>0?2:0))%fabricColors.length],roughness:.9});bMesh(boutique,new THREE.BoxGeometry(.3,.55,.09),clothMat,V(x,1.88,z));bMesh(boutique,new THREE.CylinderGeometry(.045,.045,.28,10),goldMetal,V(x,2.19,z));}
+ // Counter and cosmetics removal plunger.
+ bBox(boutique,2.6,.92,.72,woodMat,storeCenter.x, .58,storeCenter.z+1.95);
+ bBox(boutique,2.68,.09,.8,stoneMat,storeCenter.x,1.07,storeCenter.z+1.95);
+ bBox(boutique,.72,.08,.56,darkMetal,storeCenter.x,1.16,storeCenter.z+1.95);
+ const removeButton=bMesh(boutique,new THREE.CylinderGeometry(.24,.27,.14,32),new THREE.MeshStandardMaterial({color:0xff4966,emissive:0x8f102b,emissiveIntensity:1.25,metalness:.25}),V(storeCenter.x,1.28,storeCenter.z+1.95));
+ bMesh(boutique,new THREE.CylinderGeometry(.13,.13,.025,24),new THREE.MeshStandardMaterial({color:0xffdce1,emissive:0xff526f,emissiveIntensity:1.5}),V(storeCenter.x,1.365,storeCenter.z+1.95));
+ // Display platforms and five grabbable accessories, all assembled from primitives.
+ const accessoryItems=[];
+ const accessoryMat=(color,metal=0,rough=.42)=>new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough});
+ const capMat=accessoryMat(0x2456a8,.12,.55),blackMat=accessoryMat(0x17191f,.18,.38),goldMat=accessoryMat(0xe3b94f,.78,.23),lensMat=new THREE.MeshPhysicalMaterial({color:0x182b3e,metalness:.45,roughness:.12,transparent:true,opacity:.82}),partyMat=accessoryMat(0x51e2d1,.25,.25);
+ function accessoryBase(name,x,z){const g=new THREE.Group();g.name=name;g.position.set(x,.34,z);boutique.add(g);bCylinder(boutique,.42,.42,.12,darkMetal,x,.22,z,28);return g;}
+ function registerAccessory(name,g,kind){g.userData.accessory=true;g.userData.equipped=false;g.userData.kind=kind;g.userData.equipPos=kind==='glasses'?V(0,.045,-.31):V(0,.31,0);g.userData.equipRot=V(0,0,0);accessoryItems.push(g);}
+ // Baseball cap: crown dome, bill and stitched band.
+ {const g=accessoryBase('Baseball Cap',storeCenter.x-1.5,storeCenter.z-.8);bMesh(g,new THREE.SphereGeometry(.25,24,16,0,Math.PI*2,0,Math.PI/2),capMat,V(0,.16,0),V(1,1,.92));bMesh(g,new THREE.BoxGeometry(.48,.045,.3),capMat,V(0,.1,-.22));bMesh(g,new THREE.TorusGeometry(.235,.018,6,32),goldMetal,V(0,.12,0));registerAccessory('Baseball Cap',g,'hat');}
+ // Top hat.
+ {const g=accessoryBase('Top Hat',storeCenter.x-.5,storeCenter.z-.8);bCylinder(g,.29,.29,.055,blackMat,0,.08,0);bCylinder(g,.19,.19,.43,blackMat,0,.31,0);bCylinder(g,.195,.195,.045,goldMat,0,.15,0);registerAccessory('Top Hat',g,'hat');}
+ // Crown with five raised points and jewel.
+ {const g=accessoryBase('Royal Crown',storeCenter.x+.5,storeCenter.z-.8);bCylinder(g,.25,.28,.17,goldMat,0,.15,0);for(let i=0;i<5;i++){const a=i*Math.PI*2/5;bMesh(g,new THREE.ConeGeometry(.075,.25,5),goldMat,V(Math.cos(a)*.2,.34,Math.sin(a)*.2));}bMesh(g,new THREE.SphereGeometry(.055,12,10),accessoryMat(0xff4e79,.2,.2),V(0,.23,-.25));registerAccessory('Royal Crown',g,'hat');}
+ // Aviator sunglasses and pixel/party glasses.
+ {const g=accessoryBase('Aviator Sunglasses',storeCenter.x+1.5,storeCenter.z-.8);bMesh(g,new THREE.TorusGeometry(.115,.018,8,28),goldMat,V(-.14,.2,0));bMesh(g,new THREE.TorusGeometry(.115,.018,8,28),goldMat,V(.14,.2,0));bMesh(g,new THREE.SphereGeometry(.115,20,16),lensMat,V(-.14,.2,0),V(1,1,.22));bMesh(g,new THREE.SphereGeometry(.115,20,16),lensMat,V(.14,.2,0),V(1,1,.22));bMesh(g,new THREE.BoxGeometry(.12,.025,.025),goldMat,V(0,.21,0));registerAccessory('Aviator Sunglasses',g,'glasses');}
+ {const g=accessoryBase('Pixel Party Glasses',storeCenter.x+2.5,storeCenter.z-.8);for(let side of [-1,1]){bMesh(g,new THREE.BoxGeometry(.27,.22,.055),partyMat,V(side*.15,.2,0));bMesh(g,new THREE.BoxGeometry(.2,.15,.02),lensMat,V(side*.15,.2,-.035));}bMesh(g,new THREE.BoxGeometry(.12,.045,.045),goldMat,V(0,.2,0));bMesh(g,new THREE.BoxGeometry(.09,.025,.035),goldMat,V(0,.31,0));registerAccessory('Pixel Party Glasses',g,'glasses');}
+ // Pedestal with eight bright physical dye buttons.
+ const dyeRoot=new THREE.Group();dyeRoot.position.set(storeCenter.x-1.25,0,storeCenter.z+1.15);boutique.add(dyeRoot);
+ bCylinder(dyeRoot,.86,.72,.82,darkMetal,0,.43,0,32);bCylinder(dyeRoot,.9,.9,.08,goldMetal,0,.86,0,32);
+ const dyeOptions=[['CLASSIC BROWN',0x79513b],['ARCTIC WHITE',0xf0f3f5],['NEON PINK',0xff3da8],['CYBER BLUE',0x168dff],['GOLD',0xe8bd32],['MIDNIGHT BLACK',0x171923],['CRIMSON',0xd6293e],['EMERALD',0x18b978]];
+ const dyeButtons=[];
+ dyeOptions.forEach((entry,i)=>{const a=i*Math.PI/4,x=Math.cos(a)*.59,z=Math.sin(a)*.59;const mat=new THREE.MeshStandardMaterial({color:entry[1],emissive:entry[1],emissiveIntensity:1.35,metalness:.18,roughness:.28});const button=bMesh(dyeRoot,new THREE.CylinderGeometry(.145,.17,.13,24),mat,V(x,.98,z));bMesh(dyeRoot,new THREE.TorusGeometry(.15,.018,6,24),shelfLight,V(x,1.055,z));button.userData.dyeColor=entry[1];button.userData.dyeName=entry[0];dyeButtons.push(button);});
+ // Small in-world labels on pedestal rim.
+ const dyeLabel=document.createElement('a-text');dyeLabel.setAttribute('value','SLAP TO DYE');dyeLabel.setAttribute('position',[storeCenter.x-1.25,1.18,storeCenter.z+1.15].join(' '));dyeLabel.setAttribute('align','center');dyeLabel.setAttribute('color','#fff4d0');dyeLabel.setAttribute('width','2.5');scene.appendChild(dyeLabel);
+ // Cosmetic grab/release: grip any display item, then release near the head to equip.
+ const cosmeticHands=new Map(),cosmeticHeadWorld=V(),cosmeticHeadQ=new THREE.Quaternion();
+ const mirrorHead=reflection.children[3];
+ function removeCosmetics(){for(const item of accessoryItems){if(item.parent===avatarHead)avatarHead.remove(item);if(item.parent===mirrorHead)mirrorHead.remove(item);item.userData.equipped=false;item.visible=true;item.position.set(item.userData.homeX,.34,item.userData.homeZ);item.rotation.set(0,0,0);boutique.add(item);}}
+ accessoryItems.forEach(item=>{item.userData.homeX=item.position.x;item.userData.homeZ=item.position.z;});
+ function equipCosmetic(item){const kind=item.userData.kind;avatarHead.add(item);item.position.copy(item.userData.equipPos);item.rotation.copy(item.userData.equipRot);item.userData.equipped=true;const mirrorCopy=item.clone(true);mirrorCopy.name=item.name+' mirror copy';mirrorHead.add(mirrorCopy);mirrorCopy.position.copy(item.userData.equipPos);mirrorCopy.rotation.copy(item.userData.equipRot);item.userData.mirrorCopy=mirrorCopy;}
+ function boutiqueChime(){if(!audio.ctx)audio.start();if(!audio.ctx)return;const t=audio.ctx.currentTime;[660,880,1100].forEach((hz,i)=>{const o=audio.ctx.createOscillator(),g=audio.ctx.createGain();o.type='sine';o.frequency.setValueAtTime(hz,t+i*.055);g.gain.setValueAtTime(.0001,t+i*.055);g.gain.exponentialRampToValueAtTime(.13,t+i*.055+.018);g.gain.exponentialRampToValueAtTime(.0001,t+i*.055+.22);o.connect(g);g.connect(audio.master);o.start(t+i*.055);o.stop(t+i*.055+.24);});}
+ let lastBoutiqueHit=0;
+ AFRAME.registerComponent('boutique-runtime',{tick(t,ms){
+  const session=scene.renderer&&scene.renderer.xr&&scene.renderer.xr.getSession(),sources=session?[...session.inputSources]:[];
+  for(const source of sources){if(!source.gamepad||!source.handedness)continue;const pressed=!!(source.gamepad.buttons[1]&&source.gamepad.buttons[1].pressed),was=cosmeticHands.get(source)||false,hand=document.querySelector(source.handedness==='left'?'#leftController':'#rightController');if(!hand||!hand.object3D.visible)continue;const hp=V();hand.object3D.getWorldPosition(hp);
+   if(pressed&&!was){let nearest=null,best=.52;for(const item of accessoryItems){if(item.userData.equipped)continue;const p=V();item.getWorldPosition(p);const d=p.distanceTo(hp);if(d<best){best=d;nearest=item;}}if(nearest){const hq=hand.object3D.getWorldQuaternion(new THREE.Quaternion()),iq=nearest.getWorldQuaternion(new THREE.Quaternion());nearest.userData.heldBy={hand,source,offset:hp.clone().sub(nearest.getWorldPosition(V())).applyQuaternion(hq.clone().invert()),rotation:hq.clone().invert().multiply(iq)};}}
+   for(const item of accessoryItems){const held=item.userData.heldBy;if(!held||held.source!==source)continue;if(pressed){const hpos=V(),hq=hand.object3D.getWorldQuaternion(new THREE.Quaternion());hand.object3D.getWorldPosition(hpos);item.position.copy(hpos.add(held.offset.clone().applyQuaternion(hq)));item.quaternion.copy(hq.multiply(held.rotation));}else{item.userData.heldBy=null;head.object3D.getWorldPosition(cosmeticHeadWorld);const ip=V();item.getWorldPosition(ip);if(ip.distanceTo(cosmeticHeadWorld)<.72)equipCosmetic(item);}}
+   cosmeticHands.set(source,pressed);
+  }
+  // Slap detection for the dye buttons and physical remove-cosmetics counter button.
+  const now=performance.now();if(now-lastBoutiqueHit>420){const candidates=[];for(const selector of ['#leftController','#rightController']){const h=document.querySelector(selector),push=h&&h.components['hand-push'];if(!h||!h.object3D.visible||!push||!push.lastVelocity||push.lastVelocity.length()<1.05)continue;const p=V();h.object3D.getWorldPosition(p);candidates.push(p);}
+   let hit=null;for(const p of candidates){for(const b of dyeButtons){const wp=b.getWorldPosition(V());if(p.distanceTo(wp)<.39){hit=b;break;}}if(hit)break;const rp=removeButton.getWorldPosition(V());if(p.distanceTo(rp)<.48)hit=removeButton;if(hit)break;}
+   if(hit){lastBoutiqueHit=now;if(hit.userData.dyeColor){furMat.color.setHex(hit.userData.dyeColor);boutiqueChime();}else if(hit===removeButton){removeCosmetics();boutiqueChime();}}
+  }
+ }});
+ scene.setAttribute('boutique-runtime','');
+
  // Canvas-generated high-resolution menu boards for each restaurant.
  function makeMenu(x,title,accent,items){
   const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const g=cv.getContext('2d');
