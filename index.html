@@ -16,7 +16,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
 #mobileButtons{position:absolute;right:18px;bottom:24px;display:flex;flex-direction:column;gap:12px;pointer-events:auto}
 .mobileBtn{border:2px solid #ffffffaa;border-radius:16px;padding:15px 18px;min-width:88px;background:#10251fdd;color:#fff;font-weight:800;font-size:14px;touch-action:none}
 #mobileHint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);color:#fff;background:#101820aa;border-radius:10px;padding:6px 10px;font-size:11px;white-space:nowrap}
-@media (hover:none) and (pointer:coarse){#mobileUI{display:block}#panel{top:10px;left:10px;max-width:190px;font-size:10px}#vr{top:10px;right:10px;padding:10px 12px}body{overscroll-behavior:none;touch-action:none}}
+@media (hover:none) and (pointer:coarse), (max-width:900px){#mobileUI{display:block}#panel{top:10px;left:10px;max-width:190px;font-size:10px}#vr{top:10px;right:10px;padding:10px 12px}body{overscroll-behavior:none;touch-action:none}}
 </style>
 </head>
 <body>
@@ -329,7 +329,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
    if(inVR){const session=scene.renderer&&scene.renderer.xr&&scene.renderer.xr.getSession();if(session){for(const src of session.inputSources){if(!src.gamepad)continue;const a=src.gamepad.axes||[],sx=a.length>=4?a[2]:a[0],sy=a.length>=4?a[3]:a[1];if(Number.isFinite(sx)&&Number.isFinite(sy)&&Math.hypot(sx,sy)>.18){wish.addScaledVector(right,sx);wish.addScaledVector(forward,-sy);}}}}
    if(!inVR){if(this.keys.KeyW||this.keys.ArrowUp)wish.add(forward);if(this.keys.KeyS||this.keys.ArrowDown)wish.sub(forward);if(this.keys.KeyD||this.keys.ArrowRight)wish.add(right);if(this.keys.KeyA||this.keys.ArrowLeft)wish.sub(right);}
    if(!inVR&&(mobileInput.x||mobileInput.z)){wish.addScaledVector(right,mobileInput.x);wish.addScaledVector(forward,-mobileInput.z);}
-   if(wish.lengthSq()){wish.normalize().multiplyScalar(55*dt);this.velocity.x+=wish.x;this.velocity.z+=wish.z;}
+   if(wish.lengthSq()){wish.normalize().multiplyScalar(inVR?55*dt:95*dt);this.velocity.x+=wish.x;this.velocity.z+=wish.z;}
    if((!inVR&&(this.keys.Space||mobileInput.jump))&&this.grounded){this.velocity.y=5.8;this.grounded=false;}
   }
   this.velocity.y+=this.g*dt;
@@ -882,6 +882,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  const mobileStickBaseEl=document.querySelector('#stickBase'),mobileStickKnobEl=document.querySelector('#stickKnob'),mobileLookPadEl=document.querySelector('#lookPad');
  let mobileStickPointer=null,mobileLookPointer=null,mobileLastLook=null;
  function mobileUpdateStick(e){const r=mobileStickBaseEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=43,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max;}mobileInput.x=dx/max;mobileInput.z=-dy/max;mobileStickKnobEl.style.transform='translate('+dx+'px,'+dy+'px)';}
+ function mobileTouchPoint(e){const t=e.touches&&e.touches[0]||e.changedTouches&&e.changedTouches[0];if(!t)return;mobileUpdateStick({clientX:t.clientX,clientY:t.clientY});}
+ mobileStickBaseEl.addEventListener('touchstart',e=>{e.preventDefault();mobileTouchPoint(e);},{passive:false});mobileStickBaseEl.addEventListener('touchmove',e=>{e.preventDefault();mobileTouchPoint(e);},{passive:false});
+ mobileStickBaseEl.addEventListener('touchend',e=>{mobileInput.x=0;mobileInput.z=0;mobileStickKnobEl.style.transform='translate(0,0)';},{passive:false});mobileStickBaseEl.addEventListener('touchcancel',()=>{mobileInput.x=0;mobileInput.z=0;mobileStickKnobEl.style.transform='translate(0,0)';});
  mobileStickBaseEl.addEventListener('pointerdown',e=>{e.preventDefault();mobileStickPointer=e.pointerId;mobileStickBaseEl.setPointerCapture(e.pointerId);mobileUpdateStick(e);});
  mobileStickBaseEl.addEventListener('pointermove',e=>{if(e.pointerId===mobileStickPointer)mobileUpdateStick(e);});
  function mobileReleaseStick(e){if(e.pointerId!==mobileStickPointer)return;mobileStickPointer=null;mobileInput.x=0;mobileInput.z=0;mobileStickKnobEl.style.transform='translate(0,0)';}
