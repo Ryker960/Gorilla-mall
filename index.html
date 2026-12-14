@@ -23,7 +23,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
 <div id="panel"><strong>GORILLA MALL</strong><br>Desktop: WASD move · mouse look · Space jump<br>Quest: push either controller/hand against surfaces to launch away.<br><small>Procedural materials • custom physics • no downloaded models or textures</small></div>
 <button id="vr">ENTER VR</button>
 <div id="mobileUI" aria-label="Mobile game controls"><div id="lookPad"></div><div id="stickBase"><div id="stickKnob"></div></div><div id="mobileButtons"><button class="mobileBtn" id="jumpBtn">JUMP</button><button class="mobileBtn" id="centerBtn">CENTER</button></div><div id="mobileHint">Left joystick: move · Drag right side: look</div></div>
-<a-scene id="scene" renderer="antialias:true; colorManagement:true; physicallyCorrectLights:true; sortObjects:true" background="color:#b8d9e8" fog="type:linear;color:#c9e0e9;near:28;far:85" vr-mode-ui="enabled:true" webxr="optionalFeatures: local-floor, bounded-floor">
+<a-scene id="scene" renderer="antialias:false; colorManagement:true; physicallyCorrectLights:false; sortObjects:false; precision:mediump" background="color:#b8d9e8" fog="type:linear;color:#c9e0e9;near:28;far:85" vr-mode-ui="enabled:true" webxr="optionalFeatures: local-floor, bounded-floor">
 <a-assets>
  <canvas id="marbleCanvas" width="1024" height="1024"></canvas>
  <canvas id="woodCanvas" width="512" height="512"></canvas>
@@ -31,7 +31,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  <canvas id="bumpCanvas" width="512" height="512"></canvas>
 </a-assets>
 <a-entity light="type:ambient;intensity:.72;color:#dcecff"></a-entity>
-<a-entity light="type:directional;intensity:1.55;color:#fff1d5;castShadow:true;shadowMapHeight:1024;shadowMapWidth:1024" position="-8 18 6"></a-entity>
+<a-entity light="type:directional;intensity:1.15;color:#fff1d5;castShadow:false" position="-8 18 6"></a-entity>
 <a-entity light="type:hemisphere;intensity:.55;color:#d8f0ff;groundColor:#62594f"></a-entity>
 <a-sky color="#c7e4f0"></a-sky>
 <a-entity id="rig" position="0 0 12" gorilla-move>
@@ -313,6 +313,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   this.wasTouch=touching;this.prev.copy(p);
  }});
  const mobileInput={x:0,z:0,jump:false};
+ // Limit render resolution on touch devices to reduce GPU load.
+ if(matchMedia('(pointer:coarse)').matches){const tuneRenderer=()=>{if(scene.renderer){scene.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1));scene.renderer.shadowMap.enabled=false;}};scene.addEventListener('renderstart',tuneRenderer,{once:true});window.addEventListener('resize',tuneRenderer);}
  AFRAME.registerComponent('gorilla-move',{init(){
   this.velocity=V();this.g=-9.8;this.grounded=false;this.keys={};this.lastMouse=null;this.yaw=0;
   window.addEventListener('keydown',e=>{this.keys[e.code]=true;if(e.code==='Space')e.preventDefault();});
@@ -340,9 +342,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
 
 
  // PROCEDURAL LEGLESS GORILLA AVATAR + LIVE FULL-LENGTH MIRROR.
- const furCanvas=document.createElement('canvas');furCanvas.width=512;furCanvas.height=512;const fg=furCanvas.getContext('2d');
- const fgrad=fg.createLinearGradient(0,0,512,512);fgrad.addColorStop(0,'#a4a4a4');fgrad.addColorStop(.5,'#666666');fgrad.addColorStop(1,'#303030');fg.fillStyle=fgrad;fg.fillRect(0,0,512,512);
- for(let i=0;i<26000;i++){const x=Math.random()*512,y=Math.random()*512;fg.strokeStyle=Math.random()>.5?'rgba(245,245,245,.22)':'rgba(5,5,5,.24)';fg.lineWidth=.5+Math.random()*1.7;fg.beginPath();fg.moveTo(x,y);fg.lineTo(x+(Math.random()-.5)*5,y-2-Math.random()*9);fg.stroke();}
+ const furCanvas=document.createElement('canvas');furCanvas.width=256;furCanvas.height=256;const fg=furCanvas.getContext('2d');
+ const fgrad=fg.createLinearGradient(0,0,256,256);fgrad.addColorStop(0,'#a4a4a4');fgrad.addColorStop(.5,'#666666');fgrad.addColorStop(1,'#303030');fg.fillStyle=fgrad;fg.fillRect(0,0,512,512);
+ for(let i=0;i<3500;i++){const x=Math.random()*256,y=Math.random()*256;fg.strokeStyle=Math.random()>.5?'rgba(245,245,245,.22)':'rgba(5,5,5,.24)';fg.lineWidth=.5+Math.random()*1.7;fg.beginPath();fg.moveTo(x,y);fg.lineTo(x+(Math.random()-.5)*5,y-2-Math.random()*9);fg.stroke();}
  const furTex=new THREE.CanvasTexture(furCanvas);furTex.wrapS=furTex.wrapT=THREE.RepeatWrapping;furTex.colorSpace=THREE.SRGBColorSpace;
  const furMat=new THREE.MeshStandardMaterial({map:furTex,color:0x79513b,roughness:.96}),darkMat=new THREE.MeshStandardMaterial({color:0x30272a,roughness:.9}),faceMat=new THREE.MeshStandardMaterial({color:0x554044,roughness:.8}),muzzleMat=new THREE.MeshStandardMaterial({color:0x241d22,roughness:.72}),eyeMat=new THREE.MeshStandardMaterial({color:0xf7f1df,roughness:.25}),irisMat=new THREE.MeshStandardMaterial({color:0x6b9b9c}),pupilMat=new THREE.MeshStandardMaterial({color:0x101216});
  const avatarRoot=new THREE.Group();avatarRoot.name='Local legless gorilla avatar';scene.object3D.add(avatarRoot);
@@ -639,7 +641,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  function handEntries(){const out=[];if(!scene.is('vr-mode'))return out;for(const side of ['left','right']){const el=document.querySelector('#'+side+'Controller');if(!el||!el.object3D.visible)continue;const p=V();el.object3D.getWorldPosition(p);const hp=el.components['hand-push'];out.push({el,p,hp,velocity:hp&&hp.lastVelocity?hp.lastVelocity:V(),source:null});}const session=scene.renderer&&scene.renderer.xr&&scene.renderer.xr.getSession();if(session)for(const src of session.inputSources){if(src.gamepad&&src.handedness){const e=out.find(h=>h.el===document.querySelector(src.handedness==='left'?'#leftController':'#rightController'));if(e)e.source=src;}}return out;}
  function animateArcade(){
   const dt=Math.min(.04,arcadeClock.getDelta());arcadeElapsed+=dt;
-  cabinetScreens.forEach(s=>{s.frame+=1;s.draw(s.frame);s.tex.needsUpdate=true;});
+  if(Math.floor(arcadeElapsed*8)!==Math.floor((arcadeElapsed-dt)*8))cabinetScreens.forEach(s=>{s.frame+=1;s.draw(s.frame);s.tex.needsUpdate=true;});
   const hands=handEntries();
   basketballs.forEach(b=>{
    if(b.held){const h=b.held; b.group.position.copy(h.p).add(V(0,-.12,-.28));const pressed=h.source&&h.source.gamepad&&h.source.gamepad.buttons[1]&&h.source.gamepad.buttons[1].pressed;if(!pressed){b.velocity.copy(h.velocity).multiplyScalar(1.25);b.held=null;arcadeBeep('grab');}return;}
