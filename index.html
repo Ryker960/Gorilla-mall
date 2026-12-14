@@ -3,224 +3,183 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Gorilla Mall VR</title>
+<title>Gorilla Mall — WebXR</title>
 <script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
 <style>
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;font-family:Arial,sans-serif}
-#hud{position:fixed;z-index:10;top:12px;left:12px;color:white;background:#101827d9;border:1px solid #ffffff35;border-radius:12px;padding:10px 12px;max-width:270px;font-size:13px;line-height:1.4}
-#hud b{color:#8cf5d2}#start{position:fixed;z-index:11;right:12px;top:12px;border:0;border-radius:12px;padding:12px 16px;background:#12b886;color:#062b22;font-weight:bold}
-#hint{opacity:.8;font-size:11px;margin-top:5px}
-@media(max-width:600px){#hud{max-width:210px;font-size:11px}}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;font-family:system-ui,Arial}
+#panel{position:fixed;z-index:5;left:12px;top:12px;padding:11px 13px;max-width:270px;color:#f5f7fa;background:#101820d9;border:1px solid #ffffff30;border-radius:12px;font-size:12px;line-height:1.45;pointer-events:none}
+#panel strong{color:#8ef0cf}#vr{position:fixed;z-index:6;right:12px;top:12px;border:0;border-radius:10px;padding:12px 15px;background:#8ef0cf;color:#10251f;font-weight:800}
 </style>
 </head>
 <body>
-<div id="hud"><b>GORILLA MALL</b><br>Desktop: WASD move · mouse look · Space jump<br>VR: push either controller against floors, walls, ramps or benches to move.<div id="hint">No legs • controller-push locomotion • custom lightweight physics</div></div>
-<button id="start">ENTER VR</button>
-<a-scene background="color: #b9e5f5" renderer="colorManagement: true; physicallyCorrectLights: true" vr-mode-ui="enabled: true" webxr="optionalFeatures: local-floor, bounded-floor">
+<div id="panel"><strong>GORILLA MALL</strong><br>Desktop: WASD move · mouse look · Space jump<br>Quest: push either controller/hand against surfaces to launch away.<br><small>Procedural materials • custom physics • no downloaded models or textures</small></div>
+<button id="vr">ENTER VR</button>
+<a-scene id="scene" renderer="antialias:true; colorManagement:true; physicallyCorrectLights:true; sortObjects:true" background="color:#b8d9e8" fog="type:linear;color:#c9e0e9;near:28;far:85" vr-mode-ui="enabled:true" webxr="optionalFeatures: local-floor, bounded-floor">
 <a-assets>
-  <a-mixin id="glass" material="color:#9be7ff;opacity:.22;transparent:true;roughness:.15"></a-mixin>
+ <canvas id="marbleCanvas" width="1024" height="1024"></canvas>
+ <canvas id="woodCanvas" width="512" height="512"></canvas>
+ <canvas id="metalCanvas" width="512" height="128"></canvas>
+ <canvas id="bumpCanvas" width="512" height="512"></canvas>
 </a-assets>
-<a-entity light="type:ambient;intensity:0.85"></a-entity>
-<a-entity light="type:directional;intensity:1.05" position="-5 12 7"></a-entity>
-<a-sky color="#cceeff"></a-sky>
-<!-- Player rig: the camera is the head; there is deliberately no body or legs. -->
-<a-entity id="rig" position="0 0 10" custom-gorilla-move>
-  <a-entity id="head" camera look-controls wasd-controls="enabled:false" position="0 1.62 0">
-    <a-cursor fuse="false" raycaster="objects: .clickable" material="color:#ffffff;shader:flat;opacity:.7"></a-cursor>
-  </a-entity>
-  <a-entity id="leftHand" oculus-touch-controls="hand: left" controller-push="hand:left">
-    <a-sphere radius=".105" color="#24d6ff" material="roughness:.35;metalness:.1"></a-sphere>
-  </a-entity>
-  <a-entity id="rightHand" oculus-touch-controls="hand: right" controller-push="hand:right">
-    <a-sphere radius=".105" color="#ffbd4a" material="roughness:.35;metalness:.1"></a-sphere>
-  </a-entity>
+<a-entity light="type:ambient;intensity:.72;color:#dcecff"></a-entity>
+<a-entity light="type:directional;intensity:1.55;color:#fff1d5;castShadow:true;shadowMapHeight:1024;shadowMapWidth:1024" position="-8 18 6"></a-entity>
+<a-entity light="type:hemisphere;intensity:.55;color:#d8f0ff;groundColor:#62594f"></a-entity>
+<a-sky color="#c7e4f0"></a-sky>
+<a-entity id="rig" position="0 0 12" gorilla-move>
+ <a-entity id="head" camera look-controls wasd-controls="enabled:false" position="0 1.62 0"></a-entity>
+ <a-entity id="leftController" oculus-touch-controls="hand:left" hand-tracking-controls="hand:left;modelColor:#59d9ff" hand-push="hand:left"><a-sphere radius=".095" color="#59d9ff" material="roughness:.25;metalness:.25"></a-sphere></a-entity>
+ <a-entity id="rightController" oculus-touch-controls="hand:right" hand-tracking-controls="hand:right;modelColor:#ffbd62" hand-push="hand:right"><a-sphere radius=".095" color="#ffbd62" material="roughness:.25;metalness:.25"></a-sphere></a-entity>
 </a-entity>
-
-<!-- Main ground and mall structure -->
-<a-box position="0 -.25 0" width="34" height=".5" depth="34" color="#e7e9ef" static-solid></a-box>
-<a-box position="0 0 -17" width="34" height="7" depth=".5" color="#dcecf2" static-solid></a-box>
-<a-box position="-17 0 0" width=".5" height="7" depth="34" color="#dcecf2" static-solid></a-box>
-<a-box position="17 0 0" width=".5" height="7" depth="34" color="#dcecf2" static-solid></a-box>
-<a-box position="0 0 17" width="34" height="7" depth=".5" color="#dcecf2" static-solid></a-box>
-<!-- colorful tiled food court -->
-<a-entity id="tiles"></a-entity>
-<!-- central atrium open above, upper walkways only around the edges -->
-<a-box position="0 3.55 -10.5" width="30" height=".35" depth="7" color="#f7f8fc" static-solid></a-box>
-<a-box position="0 3.55 10.5" width="30" height=".35" depth="7" color="#f7f8fc" static-solid></a-box>
-<a-box position="-13.5 3.55 0" width="3" height=".35" depth="14" color="#f7f8fc" static-solid></a-box>
-<a-box position="13.5 3.55 0" width="3" height=".35" depth="14" color="#f7f8fc" static-solid></a-box>
-<!-- balcony glass rails -->
-<a-box position="0 4.15 -7" width="30" height="1.1" depth=".12" color="#74d9ed" opacity=".35" static-solid></a-box>
-<a-box position="0 4.15 7" width="30" height="1.1" depth=".12" color="#74d9ed" opacity=".35" static-solid></a-box>
-<a-box position="-12 4.15 0" width=".12" height="1.1" depth="14" color="#74d9ed" opacity=".35" static-solid></a-box>
-<a-box position="12 4.15 0" width=".12" height="1.1" depth="14" color="#74d9ed" opacity=".35" static-solid></a-box>
-<!-- pillars -->
-<a-cylinder position="-11 1.8 -11" radius=".55" height="3.6" color="#f6bd60" static-solid></a-cylinder>
-<a-cylinder position="11 1.8 -11" radius=".55" height="3.6" color="#f6bd60" static-solid></a-cylinder>
-<a-cylinder position="-11 1.8 11" radius=".55" height="3.6" color="#f6bd60" static-solid></a-cylinder>
-<a-cylinder position="11 1.8 11" radius=".55" height="3.6" color="#f6bd60" static-solid></a-cylinder>
-<a-cylinder position="-5 1.8 -5" radius=".38" height="3.6" color="#a78bfa" static-solid></a-cylinder>
-<a-cylinder position="5 1.8 -5" radius=".38" height="3.6" color="#a78bfa" static-solid></a-cylinder>
-<a-cylinder position="-5 1.8 5" radius=".38" height="3.6" color="#a78bfa" static-solid></a-cylinder>
-<a-cylinder position="5 1.8 5" radius=".38" height="3.6" color="#a78bfa" static-solid></a-cylinder>
-
-<!-- shops around perimeter -->
+<!-- ground level and atrium -->
+<a-box position="0 -.3 0" width="38" height=".6" depth="38" material="src:#marbleCanvas;repeat:8 8;roughness:.22;metalness:.08" data-solid></a-box>
+<a-box position="0 0 -19" width="38" height="8" depth=".5" color="#dce8ed" data-solid></a-box>
+<a-box position="-19 0 0" width=".5" height="8" depth="38" color="#dce8ed" data-solid></a-box>
+<a-box position="19 0 0" width=".5" height="8" depth="38" color="#dce8ed" data-solid></a-box>
+<a-box position="0 0 19" width="38" height="8" depth=".5" color="#dce8ed" data-solid></a-box>
+<!-- open central void; upper floor is four balcony wings -->
+<a-box position="0 3.8 -13.5" width="34" height=".35" depth="11" material="src:#marbleCanvas;repeat:5 2;roughness:.24" data-solid></a-box>
+<a-box position="0 3.8 13.5" width="34" height=".35" depth="11" material="src:#marbleCanvas;repeat:5 2;roughness:.24" data-solid></a-box>
+<a-box position="-13.5 3.8 0" width="11" height=".35" depth="16" material="src:#marbleCanvas;repeat:2 3;roughness:.24" data-solid></a-box>
+<a-box position="13.5 3.8 0" width="11" height=".35" depth="16" material="src:#marbleCanvas;repeat:2 3;roughness:.24" data-solid></a-box>
+<!-- glass balustrades + brushed metal caps -->
+<a-box position="0 4.35 -8" width="27" height="1.05" depth=".12" material="color:#9be6f3;opacity:.25;transparent:true;metalness:.35;roughness:.08" data-solid></a-box>
+<a-box position="0 4.9 -8" width="27" height=".09" depth=".2" material="src:#metalCanvas;metalness:.85;roughness:.28"></a-box>
+<a-box position="0 4.35 8" width="27" height="1.05" depth=".12" material="color:#9be6f3;opacity:.25;transparent:true;metalness:.35;roughness:.08" data-solid></a-box>
+<a-box position="0 4.9 8" width="27" height=".09" depth=".2" material="src:#metalCanvas;metalness:.85;roughness:.28"></a-box>
+<a-box position="-8 4.35 0" width=".12" height="1.05" depth="16" material="color:#9be6f3;opacity:.25;transparent:true;metalness:.35;roughness:.08" data-solid></a-box>
+<a-box position="8 4.35 0" width=".12" height="1.05" depth="16" material="color:#9be6f3;opacity:.25;transparent:true;metalness:.35;roughness:.08" data-solid></a-box>
+<!-- giant glass atrium skylight -->
+<a-box position="0 8 0" width="25" height=".12" depth="25" material="color:#a8dff2;opacity:.2;transparent:true;metalness:.12;roughness:.06" data-solid></a-box>
+<a-box position="0 8.1 -12.5" width="25" height=".18" depth=".25" material="src:#metalCanvas;metalness:.9;roughness:.2"></a-box>
+<a-box position="0 8.1 12.5" width="25" height=".18" depth=".25" material="src:#metalCanvas;metalness:.9;roughness:.2"></a-box>
+<a-box position="-12.5 8.1 0" width=".25" height=".18" depth="25" material="src:#metalCanvas;metalness:.9;roughness:.2"></a-box>
+<a-box position="12.5 8.1 0" width=".25" height=".18" depth="25" material="src:#metalCanvas;metalness:.9;roughness:.2"></a-box>
+<!-- grand fountain -->
+<a-cylinder position="0 .18 0" radius="2.5" height=".36" color="#c8d3dc" metalness=".35" roughness=".25" data-solid></a-cylinder>
+<a-cylinder position="0 .42 0" radius="2.15" height=".14" color="#9bd9e8" metalness=".65" roughness=".12"></a-cylinder>
+<a-cylinder position="0 .85 0" radius=".34" height="1.25" color="#d7e0e8" metalness=".5" roughness=".22" data-solid></a-cylinder>
+<a-torus position="0 1.5 0" rotation="90 0 0" radius="1.05" radius-tubular=".12" color="#d6e8f2" metalness=".6"></a-torus>
+<a-cone position="0 1.9 0" radius-bottom=".55" radius-top=".05" height=".8" color="#b8e7f2" metalness=".35"></a-cone>
+<!-- structural columns -->
+<a-cylinder position="-11 1.9 -11" radius=".65" height="3.8" color="#e4e8ec" metalness=".25" roughness=".2" data-solid></a-cylinder>
+<a-cylinder position="11 1.9 -11" radius=".65" height="3.8" color="#e4e8ec" metalness=".25" roughness=".2" data-solid></a-cylinder>
+<a-cylinder position="-11 1.9 11" radius=".65" height="3.8" color="#e4e8ec" metalness=".25" roughness=".2" data-solid></a-cylinder>
+<a-cylinder position="11 1.9 11" radius=".65" height="3.8" color="#e4e8ec" metalness=".25" roughness=".2" data-solid></a-cylinder>
+<!-- indoor palms: climbable trunks and broad procedural-looking fronds -->
+<a-cylinder position="-14 2 -4" radius=".42" height="4" color="#8b6848" material="src:#woodCanvas;repeat:1 3;roughness:.8" data-solid></a-cylinder>
+<a-cylinder position="14 2 4" radius=".42" height="4" color="#8b6848" material="src:#woodCanvas;repeat:1 3;roughness:.8" data-solid></a-cylinder>
+<a-cylinder position="-14 2 12" radius=".42" height="4" color="#8b6848" material="src:#woodCanvas;repeat:1 3;roughness:.8" data-solid></a-cylinder>
+<a-cylinder position="14 2 -12" radius=".42" height="4" color="#8b6848" material="src:#woodCanvas;repeat:1 3;roughness:.8" data-solid></a-cylinder>
+<a-entity id="palms"></a-entity>
+<!-- escalator ramps -->
+<a-box position="-9 1.8 -3" rotation="0 0 -18" width="3.4" height=".3" depth="8.5" color="#586875" data-solid></a-box>
+<a-box position="-9 1.99 -3" rotation="0 0 -18" width="2.8" height=".08" depth="8.1" color="#aebbc4"></a-box>
+<a-box position="9 1.8 3" rotation="0 0 18" width="3.4" height=".3" depth="8.5" color="#586875" data-solid></a-box>
+<a-box position="9 1.99 3" rotation="0 0 18" width="2.8" height=".08" depth="8.1" color="#aebbc4"></a-box>
+<!-- shops and glass fronts -->
 <a-entity id="shops">
- <a-box position="-8 1.2 -15.9" width="5" height="2.4" depth=".35" color="#ff8fab"></a-box><a-text value="SWEET STREET" position="-8 2.6 -15.68" align="center" color="#51243a" width="7"></a-text>
- <a-box position="0 1.2 -15.9" width="5" height="2.4" depth=".35" color="#8bd3dd"></a-box><a-text value="TECH HUB" position="0 2.6 -15.68" align="center" color="#153b4a" width="7"></a-text>
- <a-box position="8 1.2 -15.9" width="5" height="2.4" depth=".35" color="#cdb4db"></a-box><a-text value="STYLE CO." position="8 2.6 -15.68" align="center" color="#3c2850" width="7"></a-text>
- <a-box position="-8 1.2 15.65" width="5" height="2.4" depth=".35" color="#b8e0a5"></a-box><a-text value="GREEN MARKET" position="-8 2.6 15.9" rotation="0 180 0" align="center" color="#24452b" width="7"></a-text>
- <a-box position="0 1.2 15.65" width="5" height="2.4" depth=".35" color="#ffd6a5"></a-box><a-text value="FOOD COURT" position="0 2.6 15.9" rotation="0 180 0" align="center" color="#55371d" width="7"></a-text>
- <a-box position="8 1.2 15.65" width="5" height="2.4" depth=".35" color="#a0c4ff"></a-box><a-text value="GAME ZONE" position="8 2.6 15.9" rotation="0 180 0" align="center" color="#18355f" width="7"></a-text>
+ <a-box position="-9 1.4 -18.1" width="6" height="2.8" depth=".35" color="#f7b7c8"></a-box><a-text value="LUMIÈRE • FASHION" position="-9 2.95 -17.88" align="center" color="#4c2433" width="8"></a-text>
+ <a-box position="0 1.4 -18.1" width="6" height="2.8" depth=".35" color="#9ed9e5"></a-box><a-text value="NOVA TECH" position="0 2.95 -17.88" align="center" color="#123d4b" width="8"></a-text>
+ <a-box position="9 1.4 -18.1" width="6" height="2.8" depth=".35" color="#cbb5e8"></a-box><a-text value="SUGAR CLOUD" position="9 2.95 -17.88" align="center" color="#3d2b55" width="8"></a-text>
+ <a-box position="-9 1.4 18.1" width="6" height="2.8" depth=".35" color="#b6dca8"></a-box><a-text value="GREEN MARKET" position="-9 2.95 17.88" rotation="0 180 0" align="center" color="#25452a" width="8"></a-text>
+ <a-box position="0 1.4 18.1" width="6" height="2.8" depth=".35" color="#f5d2a8"></a-box><a-text value="FOOD HALL" position="0 2.95 17.88" rotation="0 180 0" align="center" color="#533a20" width="8"></a-text>
+ <a-box position="9 1.4 18.1" width="6" height="2.8" depth=".35" color="#a8c7f5"></a-box><a-text value="PIXEL ARCADE" position="9 2.95 17.88" rotation="0 180 0" align="center" color="#20395d" width="8"></a-text>
 </a-entity>
-<!-- upper floor shop signs -->
-<a-box position="-8 4.8 -10.5" width="4" height="1" depth=".2" color="#f28482"></a-box><a-text value="LEVEL 2 • ARCADE" position="-8 4.8 -10.35" align="center" color="#ffffff" width="5"></a-text>
-<a-box position="8 4.8 10.5" width="4" height="1" depth=".2" color="#84a59d"></a-box><a-text value="LEVEL 2 • LOUNGE" position="8 4.8 10.35" align="center" color="#ffffff" width="5"></a-text>
-
-<!-- ramps / escalators: solid sloped boxes that can be climbed -->
-<a-box position="-9 1.75 -3.5" rotation="0 0 -18" width="3.2" height=".28" depth="8" color="#657786" static-solid></a-box>
-<a-box position="-9 1.93 -3.5" rotation="0 0 -18" width="2.8" height=".08" depth="7.8" color="#c8d5df"></a-box>
-<a-box position="9 1.75 3.5" rotation="0 0 18" width="3.2" height=".28" depth="8" color="#657786" static-solid></a-box>
-<a-box position="9 1.93 3.5" rotation="0 0 18" width="2.8" height=".08" depth="7.8" color="#c8d5df"></a-box>
-<!-- benches to climb -->
-<a-box position="-3 0.55 1" width="3" height=".35" depth=".8" color="#b56576" static-solid></a-box>
-<a-box position="3 0.55 -1" width="3" height=".35" depth=".8" color="#b56576" static-solid></a-box>
-<a-box position="-3 0.95 1" width="2.8" height=".12" depth=".72" color="#f6bd60"></a-box>
-<a-box position="3 0.95 -1" width="2.8" height=".12" depth=".72" color="#f6bd60"></a-box>
-<!-- food court tables -->
-<a-cylinder position="-5 .7 10" radius=".8" height=".12" color="#ffffff" static-solid></a-cylinder>
-<a-cylinder position="-5 .35 10" radius=".09" height=".7" color="#64748b" static-solid></a-cylinder>
-<a-cylinder position="5 .7 10" radius=".8" height=".12" color="#ffffff" static-solid></a-cylinder>
-<a-cylinder position="5 .35 10" radius=".09" height=".7" color="#64748b" static-solid></a-cylinder>
-<a-box position="-6 .4 8.9" width=".35" height=".8" depth=".35" color="#f4a261" static-solid></a-box>
-<a-box position="6 .4 8.9" width=".35" height=".8" depth=".35" color="#f4a261" static-solid></a-box>
-<a-entity id="decor"></a-entity>
+<!-- storefront glass panes, interior display plinths and mannequin silhouettes -->
+<a-box position="-9 1.35 -17.84" width="5.6" height="2.3" depth=".05" material="color:#a9e7f2;opacity:.28;transparent:true;metalness:.4;roughness:.08"></a-box>
+<a-box position="0 1.35 -17.84" width="5.6" height="2.3" depth=".05" material="color:#a9e7f2;opacity:.28;transparent:true;metalness:.4;roughness:.08"></a-box>
+<a-box position="9 1.35 -17.84" width="5.6" height="2.3" depth=".05" material="color:#a9e7f2;opacity:.28;transparent:true;metalness:.4;roughness:.08"></a-box>
+<a-entity id="displays"></a-entity>
+<!-- food court booths and tables -->
+<a-box position="-5 .55 12" width="4" height="1.1" depth="1.1" material="src:#woodCanvas;roughness:.7" data-solid></a-box>
+<a-box position="5 .55 12" width="4" height="1.1" depth="1.1" material="src:#woodCanvas;roughness:.7" data-solid></a-box>
+<a-box position="-5 1.2 11.35" width="4.1" height=".18" depth=".25" color="#d7a36b"></a-box>
+<a-box position="5 1.2 11.35" width="4.1" height=".18" depth=".25" color="#d7a36b"></a-box>
+<a-cylinder position="-5 .85 9" radius=".8" height=".12" color="#f3f5f7" data-solid></a-cylinder>
+<a-cylinder position="-5 .43 9" radius=".1" height=".8" color="#9aa9b5" data-solid></a-cylinder>
+<a-cylinder position="5 .85 9" radius=".8" height=".12" color="#f3f5f7" data-solid></a-cylinder>
+<a-cylinder position="5 .43 9" radius=".1" height=".8" color="#9aa9b5" data-solid></a-cylinder>
+<!-- climbable benches -->
+<a-box position="-3 .55 4" width="3" height=".4" depth=".8" color="#9b6a50" data-solid></a-box>
+<a-box position="3 .55 -4" width="3" height=".4" depth=".8" color="#9b6a50" data-solid></a-box>
+<!-- warm ceiling spotlights -->
+<a-entity id="lights"></a-entity>
+<!-- upper floor display furniture -->
+<a-box position="-13 4.35 -13" width="3" height=".8" depth="1" material="src:#woodCanvas" data-solid></a-box>
+<a-box position="13 4.35 13" width="3" height=".8" depth="1" material="src:#woodCanvas" data-solid></a-box>
 </a-scene>
 <script>
-/* Lightweight custom collision + velocity system. No external physics engine. */
 (function(){
- const scene=document.querySelector('a-scene'), rig=document.querySelector('#rig');
- const solids=[], hands=['#leftHand','#rightHand'];
- const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- const vec=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
- const box=(min,max)=>({min,max});
- function addCollider(el){
-   const mesh=el.getObject3D('mesh'); if(!mesh) return;
-   el.object3D.updateMatrixWorld(true);
-   const b=new THREE.Box3().setFromObject(el.object3D);
-   if(!Number.isFinite(b.min.x))return;
-   solids.push(box(b.min.clone(),b.max.clone()));
+ const scene=document.querySelector('#scene'),rig=document.querySelector('#rig'),head=document.querySelector('#head');
+ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ // Generate every texture locally with canvas; no image/model/font downloads.
+ function noiseTexture(canvas,base,lines){
+  const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;c.fillStyle=base;c.fillRect(0,0,w,h);
+  for(let i=0;i<6500;i++){const x=Math.random()*w,y=Math.random()*h,a=Math.random()*.08;c.fillStyle='rgba(255,255,255,'+a+')';c.fillRect(x,y,1+Math.random()*3,1+Math.random()*2);}
+  if(lines)for(let i=0;i<lines;i++){c.beginPath();let x=Math.random()*w,y=Math.random()*h;c.moveTo(x,y);for(let j=0;j<5;j++){x+=Math.random()*150-75;y+=Math.random()*100-50;c.lineTo(x,y);}c.strokeStyle='rgba(80,90,105,.16)';c.lineWidth=1+Math.random()*3;c.stroke();}
  }
- AFRAME.registerComponent('static-solid',{init(){this.el.addEventListener('object3dset',()=>addCollider(this.el));this.el.addEventListener('loaded',()=>addCollider(this.el));setTimeout(()=>addCollider(this.el),100);}});
- AFRAME.registerComponent('custom-gorilla-move',{
-  init(){
-   this.velocity=vec();this.gravity= -9.8;this.grounded=false;this.prev=vec();this.ready=false;this.last=0;
-   this.keys={};this.yaw=0;this.pitch=0;this.desktopForward=0;this.desktopSide=0;
-   window.addEventListener('keydown',e=>{this.keys[e.code]=true;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();});
-   window.addEventListener('keyup',e=>this.keys[e.code]=false);
-   this.el.sceneEl.addEventListener('enter-vr',()=>{this.velocity.set(0,0,0);});
-  },
-  tick(t,dtMs){
-   const dt=Math.min(dtMs/1000,.035);if(!dt)return;
-   const p=this.el.object3D.position;
-   if(!this.ready){this.prev.copy(p);this.ready=true;}
-   const vr=this.el.sceneEl.is('vr-mode');
-   if(vr){this.applyHands(dt);}
-   else{this.applyDesktop(dt);}
-   this.velocity.y+=this.gravity*dt;
-   // Air drag / momentum preservation
-   this.velocity.x*=Math.pow(.995,dt*60);this.velocity.z*=Math.pow(.995,dt*60);
-   // Integrate in small steps to reduce tunnelling.
-   const next=p.clone().addScaledVector(this.velocity,dt);
-   const oldY=p.y;
-   next.y=Math.max(0,next.y);
-   if(next.y===0&&this.velocity.y<0){this.velocity.y=0;this.grounded=true;}
-   else this.grounded=false;
-   // Keep player head/body position inside mall perimeter.
-   next.x=clamp(next.x,-15.9,15.9);next.z=clamp(next.z,-15.9,15.9);
-   // Solid obstacle collision at player's root; allow stepping/jumping over low benches.
-   for(const s of solids){
-    const cx=clamp(next.x,s.min.x-.28,s.max.x+.28),cz=clamp(next.z,s.min.z-.28,s.max.z+.28);
-    const inside=next.x>=s.min.x-.28&&next.x<=s.max.x+.28&&next.z>=s.min.z-.28&&next.z<=s.max.z+.28;
-    if(inside&&next.y+.1<s.max.y&&next.y+.1>s.min.y){
-      const dx=Math.min(Math.abs(next.x-(s.min.x-.28)),Math.abs((s.max.x+.28)-next.x));
-      const dz=Math.min(Math.abs(next.z-(s.min.z-.28)),Math.abs((s.max.z+.28)-next.z));
-      if(dx<dz){next.x=next.x<(s.min.x+s.max.x)/2?s.min.x-.29:s.max.x+.29;this.velocity.x=0;}
-      else{next.z=next.z<(s.min.z+s.max.z)/2?s.min.z-.29:s.max.z+.29;this.velocity.z=0;}
-    }
+ function marble(){
+  const c=document.querySelector('#marbleCanvas'),g=c.getContext('2d');g.fillStyle='#d9e0e7';g.fillRect(0,0,1024,1024);
+  for(let i=0;i<28;i++){g.beginPath();let x=Math.random()*1024,y=Math.random()*1024;g.moveTo(x,y);for(let j=0;j<9;j++){x+=Math.random()*130-65;y+=Math.random()*130-65;g.lineTo(x,y);}g.strokeStyle=i%3?'rgba(94,117,140,.16)':'rgba(255,255,255,.75)';g.lineWidth=1+Math.random()*5;g.stroke();}
+  for(let i=0;i<15000;i++){g.fillStyle='rgba(255,255,255,'+(Math.random()*.13)+')';g.fillRect(Math.random()*1024,Math.random()*1024,2,2);}
+ }
+ marble();noiseTexture(document.querySelector('#woodCanvas'),'#815b3e',32);noiseTexture(document.querySelector('#metalCanvas'),'#aebbc5',2);
+ const bump=document.querySelector('#bumpCanvas'),bc=bump.getContext('2d');bc.fillStyle='#808080';bc.fillRect(0,0,512,512);for(let i=0;i<12000;i++){let n=100+Math.random()*70;bc.fillStyle='rgb('+n+','+n+','+n+')';bc.fillRect(Math.random()*512,Math.random()*512,2,2);}
+ // Apply bump map to marble meshes after material initialization.
+ scene.addEventListener('loaded',()=>{document.querySelectorAll('[src="#marbleCanvas"]').forEach(el=>{const m=el.getObject3D('mesh');if(m&&m.material){m.material.bumpMap=new THREE.CanvasTexture(bump);m.material.bumpScale=.025;m.material.needsUpdate=true;}});});
+ // Procedural decor: palm fronds, mannequin display stands, spotlights.
+ const palms=document.querySelector('#palms'),displays=document.querySelector('#displays'),lights=document.querySelector('#lights');
+ [[-14,-4],[14,4],[-14,12],[14,-12]].forEach(([x,z])=>{for(let i=0;i<7;i++){let leaf=document.createElement('a-cone');leaf.setAttribute('position',[x+Math.cos(i*Math.PI/3.5)*.85,4.05,z+Math.sin(i*Math.PI/3.5)*.85].join(' '));leaf.setAttribute('rotation',[0,i*51,65+Math.random()*15].join(' '));leaf.setAttribute('radius-bottom','.17');leaf.setAttribute('radius-top','.025');leaf.setAttribute('height','2.1');leaf.setAttribute('color','#287c55');palms.appendChild(leaf);}});
+ [-9,0,9].forEach(x=>{let stand=document.createElement('a-cylinder');stand.setAttribute('position',[x, .35,-16.9].join(' '));stand.setAttribute('radius','.28');stand.setAttribute('height','.7');stand.setAttribute('color','#d4dbe0');displays.appendChild(stand);let body=document.createElement('a-capsule');body.setAttribute('position',[x,1.25,-16.9].join(' '));body.setAttribute('radius','.22');body.setAttribute('height','1.05');body.setAttribute('color','#d5b79c');displays.appendChild(body);let headM=document.createElement('a-sphere');headM.setAttribute('position',[x,1.98,-16.9].join(' '));headM.setAttribute('radius','.2');headM.setAttribute('color','#d5b79c');displays.appendChild(headM);});
+ for(let x=-12;x<=12;x+=6)for(let z=-12;z<=12;z+=6){let l=document.createElement('a-entity');l.setAttribute('position',[x,7.35,z].join(' '));let bulb=document.createElement('a-sphere');bulb.setAttribute('radius','.13');bulb.setAttribute('material','color:#fff1c2;emissive:#ffd77a;emissiveIntensity:1.8');l.appendChild(bulb);let light=document.createElement('a-entity');light.setAttribute('light','type:point;color:#ffe2ad;intensity:.48;distance:10;decay:2');l.appendChild(light);lights.appendChild(l);}
+ // Build simple world-space AABB colliders for all data-solid primitives.
+ const colliders=[];
+ function collect(){colliders.length=0;document.querySelectorAll('[data-solid]').forEach(el=>{let mesh=el.getObject3D('mesh');if(!mesh)return;el.object3D.updateMatrixWorld(true);let b=new THREE.Box3().setFromObject(el.object3D);if(Number.isFinite(b.min.x))colliders.push({min:b.min.clone(),max:b.max.clone()});});}
+ scene.addEventListener('loaded',()=>setTimeout(collect,900));setTimeout(collect,1800);
+ function closestPoint(p,b){return V(clamp(p.x,b.min.x,b.max.x),clamp(p.y,b.min.y,b.max.y),clamp(p.z,b.min.z,b.max.z));}
+ function hitSphere(p,r,b){const q=closestPoint(p,b);return p.distanceToSquared(q)<r*r;}
+ // Hand controller/hand tracking pose -> sphere collider, velocity impulse to player.
+ AFRAME.registerComponent('hand-push',{schema:{hand:{default:'left'}},init(){this.prev=null;this.wasTouch=false;},tick(t,ms){
+  if(!scene.is('vr-mode'))return;const o=this.el.object3D;if(!o.visible)return;
+  const p=V();o.getWorldPosition(p);if(!this.prev){this.prev=p.clone();return;}
+  const dt=Math.max(.008,Math.min(.04,ms/1000)),delta=p.clone().sub(this.prev),speed=delta.length()/dt;
+  let touching=false;for(const b of colliders){if(hitSphere(p,.14,b)){touching=true;break;}}
+  if(touching&&speed>.22){
+   const impulse=delta.clone().multiplyScalar(-1);const n=impulse.length();if(n>.0001){impulse.multiplyScalar(Math.min(.24,n*.9)/n);const move=rig.components['gorilla-move'];if(move){move.velocity.addScaledVector(impulse,Math.min(18,.85/dt));move.velocity.clamp(V(-10,-10,-10),V(10,10,10));}
+    if(!this.wasTouch)audio.slap();
    }
-   p.copy(next);
-  },
-  applyHands(dt){
-   for(const selector of hands){
-    const el=document.querySelector(selector);if(!el||!el.components['oculus-touch-controls'])continue;
-    const obj=el.object3D;if(!obj.visible)continue;
-    const hand=vec();obj.getWorldPosition(hand);
-    const prevKey=selector==='#leftHand'?'_leftPrev':'_rightPrev';
-    const previous=this[prevKey];
-    if(!previous){this[prevKey]=hand.clone();continue;}
-    const delta=hand.clone().sub(previous);
-    const speed=delta.length()/dt;
-    // Sphere collider contact against all registered surfaces.
-    let contact=false,normal=vec();
-    for(const s of solids){
-      const q=vec(clamp(hand.x,s.min.x,s.max.x),clamp(hand.y,s.min.y,s.max.y),clamp(hand.z,s.min.z,s.max.z));
-      const d=hand.clone().sub(q),dist=d.length();
-      if(dist<.14){
-       contact=true;
-       if(dist>.001)normal.add(d.normalize());
-       else normal.y+=1;
-      }
-    }
-    // The hand moving toward a surface pushes the rig in the opposite direction.
-    if(contact&&speed>.015){
-      const push=delta.clone().multiplyScalar(-1);
-      const amount=Math.min(push.length(),.22);
-      if(amount>0){
-       push.setLength(amount);
-       this.el.object3D.position.add(push);
-       this.velocity.addScaledVector(push,Math.min(1/dt*.72,18));
-       this.velocity.x=clamp(this.velocity.x,-9,9);
-       this.velocity.y=clamp(this.velocity.y,-9,9);
-       this.velocity.z=clamp(this.velocity.z,-9,9);
-      }
-    }
-    this[prevKey]=hand.clone();
-   }
-  },
-  applyDesktop(dt){
-   const head=document.querySelector('#head'),yaw=head.object3D.rotation.y;
-   const forward=vec(-Math.sin(yaw),0,-Math.cos(yaw)),right=vec(Math.cos(yaw),0,-Math.sin(yaw));
-   let move=vec();
-   if(this.keys.KeyW||this.keys.ArrowUp)move.add(forward);
-   if(this.keys.KeyS||this.keys.ArrowDown)move.sub(forward);
-   if(this.keys.KeyD||this.keys.ArrowRight)move.add(right);
-   if(this.keys.KeyA||this.keys.ArrowLeft)move.sub(right);
-   if(move.lengthSq()>0){move.normalize().multiplyScalar(13*dt);this.velocity.x+=move.x;this.velocity.z+=move.z;}
-   if(this.keys.Space&&this.grounded){this.velocity.y=5.5;this.grounded=false;}
   }
- });
- // Controller-push is intentionally just a marker; the movement component reads tracked poses.
- AFRAME.registerComponent('controller-push',{schema:{hand:{default:'left'}}});
- // Build colorful floor tile pattern as individual geometric primitives.
- const tileRoot=document.querySelector('#tiles');
- for(let x=-8;x<8;x++)for(let z=-8;z<8;z++){
-  const tile=document.createElement('a-box');tile.setAttribute('position',[((x+.5)*2).toFixed(2),'0.012',((z+.5)*2).toFixed(2)].join(' '));
-  tile.setAttribute('width','1.96');tile.setAttribute('height','.025');tile.setAttribute('depth','1.96');
-  tile.setAttribute('color',(x+z)%2===0?'#f4f6fa':'#e4edf5');tileRoot.appendChild(tile);
- }
- // More benches, planters and decorative lights.
- const decor=document.querySelector('#decor');
- for(let i=0;i<6;i++){
-  const z=-12+i*4;
-  const planter=document.createElement('a-cylinder');planter.setAttribute('position',[-14,.45,z].join(' '));planter.setAttribute('radius','.7');planter.setAttribute('height','.9');planter.setAttribute('color','#8d6e63');decor.appendChild(planter);
-  const leaves=document.createElement('a-sphere');leaves.setAttribute('position',[-14,1.35,z].join(' '));leaves.setAttribute('radius','.8');leaves.setAttribute('scale','1 1.2 1');leaves.setAttribute('color','#39a96b');decor.appendChild(leaves);
- }
- // Wait for geometry meshes, then build colliders from every static-solid.
- scene.addEventListener('loaded',()=>setTimeout(()=>document.querySelectorAll('[static-solid]').forEach(addCollider),500));
- document.querySelector('#start').addEventListener('click',()=>scene.enterVR());
- // Rebuild AABBs after all objects have completed loading.
- setTimeout(()=>document.querySelectorAll('[static-solid]').forEach(addCollider),1200);
+  this.wasTouch=touching;this.prev.copy(p);
+ }});
+ AFRAME.registerComponent('gorilla-move',{init(){
+  this.velocity=V();this.g=-9.8;this.grounded=false;this.keys={};this.lastMouse=null;this.yaw=0;
+  window.addEventListener('keydown',e=>{this.keys[e.code]=true;if(e.code==='Space')e.preventDefault();});
+  window.addEventListener('keyup',e=>this.keys[e.code]=false);
+  window.addEventListener('mousemove',e=>{if(document.pointerLockElement){head.object3D.rotation.y-=e.movementX*.002;head.object3D.rotation.x=clamp(head.object3D.rotation.x-e.movementY*.002,-1.45,1.45);}});
+  head.addEventListener('click',()=>{if(!scene.is('vr-mode'))document.body.requestPointerLock?.();});
+ },tick(t,ms){
+  const dt=Math.min(.035,ms/1000);if(dt<=0)return;const p=this.el.object3D.position;
+  if(!scene.is('vr-mode')){
+   const yaw=head.object3D.rotation.y,forward=V(-Math.sin(yaw),0,-Math.cos(yaw)),right=V(Math.cos(yaw),0,-Math.sin(yaw)),wish=V();
+   if(this.keys.KeyW||this.keys.ArrowUp)wish.add(forward);if(this.keys.KeyS||this.keys.ArrowDown)wish.sub(forward);if(this.keys.KeyD||this.keys.ArrowRight)wish.add(right);if(this.keys.KeyA||this.keys.ArrowLeft)wish.sub(right);
+   if(wish.lengthSq()){wish.normalize().multiplyScalar(15*dt);this.velocity.x+=wish.x;this.velocity.z+=wish.z;}
+   if(this.keys.Space&&this.grounded){this.velocity.y=5.8;this.grounded=false;}
+  }
+  this.velocity.y+=this.g*dt;
+  // Momentum decay models air drag; contact friction is higher on ground.
+  const drag=this.grounded?.82:.995;this.velocity.x*=Math.pow(drag,dt*60);this.velocity.z*=Math.pow(drag,dt*60);
+  const next=p.clone().addScaledVector(this.velocity,dt);if(next.y<0){next.y=0;if(this.velocity.y<0)this.velocity.y=0;this.grounded=true;}else this.grounded=false;
+  next.x=clamp(next.x,-18.1,18.1);next.z=clamp(next.z,-18.1,18.1);
+  // Prevent the camera rig from passing through solid vertical objects.
+  for(const b of colliders){const q=closestPoint(V(next.x,next.y+.8,next.z),b);const dx=next.x-q.x,dz=next.z-q.z;if(dx*dx+dz*dz<.34*.34&&next.y+.8>b.min.y&&next.y+.8<b.max.y){if(Math.abs(dx)>Math.abs(dz)){next.x=q.x+Math.sign(dx||1)*.35;this.velocity.x=0;}else{next.z=q.z+Math.sign(dz||1)*.35;this.velocity.z=0;}}}
+  p.copy(next);
+ }});
+ // Web Audio: generated ambience and short slap echo. No audio files.
+ const audio={ctx:null,master:null,started:false,start(){if(this.started)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;this.ctx=new C();this.master=this.ctx.createGain();this.master.gain.value=.12;this.master.connect(this.ctx.destination);const osc=this.ctx.createOscillator(),gain=this.ctx.createGain(),filter=this.ctx.createBiquadFilter();osc.type='sine';osc.frequency.value=58;filter.type='lowpass';filter.frequency.value=120;gain.gain.value=.08;osc.connect(filter);filter.connect(gain);gain.connect(this.master);osc.start();this.started=true;},slap(){if(!this.ctx)this.start();if(!this.ctx)return;const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain(),d=this.ctx.createDelay(.4),fb=this.ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(55,t+.12);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);d.delayTime.value=.13;fb.gain.value=.2;o.connect(g);g.connect(this.master);g.connect(d);d.connect(fb);fb.connect(d);d.connect(this.master);o.start(t);o.stop(t+.24);}};
+ document.addEventListener('pointerdown',()=>audio.start(),{once:true});document.querySelector('#vr').addEventListener('click',()=>{audio.start();scene.enterVR();});
+ scene.addEventListener('enter-vr',()=>{audio.start();rig.components['gorilla-move'].velocity.set(0,0,0);});
+ // Reduce GPU load on mobile Quest while keeping crisp edges.
+ if(/OculusBrowser|Quest/i.test(navigator.userAgent)){scene.setAttribute('renderer','antialias:false; colorManagement:true; physicallyCorrectLights:false; sortObjects:true');}
 })();
 </script>
 </body>
