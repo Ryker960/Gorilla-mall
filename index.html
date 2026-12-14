@@ -90,7 +90,54 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
 <a-box position="0 1.35 -17.84" width="5.6" height="2.3" depth=".05" material="color:#a9e7f2;opacity:.28;transparent:true;metalness:.4;roughness:.08"></a-box>
 <a-box position="9 1.35 -17.84" width="5.6" height="2.3" depth=".05" material="color:#a9e7f2;opacity:.28;transparent:true;metalness:.4;roughness:.08"></a-box>
 <a-entity id="displays"></a-entity>
-<!-- food court booths and tables -->
+
+<!-- FOOD COURT RESTAURANT ROW -->
+<a-entity id="foodStalls">
+ <!-- Neon Pizzeria -->
+ <a-box position="-10 1.65 16.15" width="7.2" height="3.3" depth=".65" color="#29243d" data-solid></a-box>
+ <a-box position="-10 3.45 15.78" width="6.8" height=".62" depth=".12" material="color:#ff4f9a;emissive:#ff167f;emissiveIntensity:1.25"></a-box>
+ <a-text value="NEON PIZZERIA" position="-10 3.43 15.68" align="center" color="#fff4fa" width="7"></a-text>
+ <a-box position="-10 .95 15.45" width="7.4" height="1.2" depth="1.35" material="src:#marbleCanvas;repeat:2 1;roughness:.2" data-solid></a-box>
+ <a-box position="-10 1.57 15.45" width="7.5" height=".12" depth="1.4" color="#f7f1ec" metalness=".2"></a-box>
+ <a-box position="-10 2.2 15.1" width="6.9" height=".08" depth=".12" material="color:#b8f4ff;opacity:.35;transparent:true;metalness:.6;roughness:.08"></a-box>
+ <a-box position="-13.25 2.15 15.1" width=".08" height=".8" depth=".12" color="#b8f4ff" opacity=".35"></a-box><a-box position="-6.75 2.15 15.1" width=".08" height=".8" depth=".12" color="#b8f4ff" opacity=".35"></a-box>
+ <!-- Retro Burger Diner -->
+ <a-box position="0 1.65 16.15" width="7.2" height="3.3" depth=".65" color="#26313c" data-solid></a-box>
+ <a-box position="0 3.45 15.78" width="6.8" height=".62" depth=".12" material="color:#ffcf70;emissive:#ff9d28;emissiveIntensity:1.2"></a-box>
+ <a-text value="RETRO BURGER DINER" position="0 3.43 15.68" align="center" color="#fff6dc" width="7"></a-text>
+ <a-box position="0 .95 15.45" width="7.4" height="1.2" depth="1.35" material="src:#woodCanvas;repeat:2 1;roughness:.65" data-solid></a-box>
+ <a-box position="0 1.57 15.45" width="7.5" height=".12" depth="1.4" color="#f2d8b6"></a-box>
+ <a-box position="0 2.2 15.1" width="6.9" height=".08" depth=".12" material="color:#b8f4ff;opacity:.35;transparent:true;metalness:.6;roughness:.08"></a-box>
+ <a-box position="-3.25 2.15 15.1" width=".08" height=".8" depth=".12" color="#b8f4ff" opacity=".35"></a-box><a-box position="3.25 2.15 15.1" width=".08" height=".8" depth=".12" color="#b8f4ff" opacity=".35"></a-box>
+ <!-- Iced coffee and boba -->
+ <a-box position="10 1.65 16.15" width="7.2" height="3.3" depth=".65" color="#243b43" data-solid></a-box>
+ <a-box position="10 3.45 15.78" width="6.8" height=".62" depth=".12" material="color:#85e5d1;emissive:#21d6b5;emissiveIntensity:1.15"></a-box>
+ <a-text value="ICED COFFEE + BOBA" position="10 3.43 15.68" align="center" color="#edfff9" width="7"></a-text>
+ <a-box position="10 .95 15.45" width="7.4" height="1.2" depth="1.35" material="src:#woodCanvas;repeat:2 1;roughness:.65" data-solid></a-box>
+ <a-box position="10 1.57 15.45" width="7.5" height=".12" depth="1.4" color="#f2e7dc"></a-box>
+ <a-box position="10 2.2 15.1" width="6.9" height=".08" depth=".12" material="color:#b8f4ff;opacity:.35;transparent:true;metalness:.6;roughness:.08"></a-box>
+ <a-box position="6.75 2.15 15.1" width=".08" height=".8" depth=".12" color="#b8f4ff" opacity=".35"></a-box><a-box position="13.25 2.15 15.1" width=".08" height=".8" depth=".12" color="#b8f4ff" opacity=".35"></a-box>
+ <a-entity id="menuBoards"></a-entity>
+ <!-- Warm light strips below counter fronts -->
+ <a-box position="-10 .32 14.74" width="6.9" height=".08" depth=".06" material="color:#ff9acb;emissive:#ff5aa5;emissiveIntensity:1.8"></a-box>
+ <a-box position="0 .32 14.74" width="6.9" height=".08" depth=".06" material="color:#ffd27c;emissive:#ff9d32;emissiveIntensity:1.8"></a-box>
+ <a-box position="10 .32 14.74" width="6.9" height=".08" depth=".06" material="color:#8df8dd;emissive:#30d9b5;emissiveIntensity:1.8"></a-box>
+</a-entity>
+<!-- Food court tables, chairs, and bins -->
+<a-entity id="foodFurniture">
+ <a-cylinder position="-7 .82 8.5" radius="1.05" height=".14" color="#e9edf1" data-solid></a-cylinder><a-cylinder position="-7 .42 8.5" radius=".13" height=".8" color="#8b98a5" data-solid></a-cylinder>
+ <a-cylinder position="0 .82 8.5" radius="1.05" height=".14" color="#e9edf1" data-solid></a-cylinder><a-cylinder position="0 .42 8.5" radius=".13" height=".8" color="#8b98a5" data-solid></a-cylinder>
+ <a-cylinder position="7 .82 8.5" radius="1.05" height=".14" color="#e9edf1" data-solid></a-cylinder><a-cylinder position="7 .42 8.5" radius=".13" height=".8" color="#8b98a5" data-solid></a-cylinder>
+ <a-box position="-8 .48 7.25" width=".65" height=".95" depth=".65" color="#d28b55" data-solid></a-box><a-box position="-6 .48 7.25" width=".65" height=".95" depth=".65" color="#d28b55" data-solid></a-box>
+ <a-box position="6 .48 7.25" width=".65" height=".95" depth=".65" color="#d28b55" data-solid></a-box><a-box position="8 .48 7.25" width=".65" height=".95" depth=".65" color="#d28b55" data-solid></a-box>
+ <a-cylinder position="-12 .65 9" radius=".42" height="1.3" color="#33434b" data-solid></a-cylinder><a-cylinder position="12 .65 9" radius=".42" height="1.3" color="#33434b" data-solid></a-cylinder>
+</a-entity>
+<!-- Giant rooftop landmark sign above the stall row -->
+<a-box position="0 5.65 16.55" width="18" height="1.15" depth=".45" color="#282333" data-solid></a-box>
+<a-text value="THE FOOD DISTRICT  ★  EAT • PLAY • REPEAT" position="0 5.68 16.28" align="center" color="#ffe2a8" width="17"></a-text>
+<a-torus position="-7.7 5.68 16.22" radius=".42" radius-tubular=".13" color="#ffb64d" material="emissive:#ff7b25;emissiveIntensity:1.1"></a-torus>
+<a-entity id="foodItems"></a-entity>
+\n<!-- food court booths and tables -->
 <a-box position="-5 .55 12" width="4" height="1.1" depth="1.1" material="src:#woodCanvas;roughness:.7" data-solid></a-box>
 <a-box position="5 .55 12" width="4" height="1.1" depth="1.1" material="src:#woodCanvas;roughness:.7" data-solid></a-box>
 <a-box position="-5 1.2 11.35" width="4.1" height=".18" depth=".25" color="#d7a36b"></a-box>
@@ -174,7 +221,56 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   for(const b of colliders){const q=closestPoint(V(next.x,next.y+.8,next.z),b);const dx=next.x-q.x,dz=next.z-q.z;if(dx*dx+dz*dz<.34*.34&&next.y+.8>b.min.y&&next.y+.8<b.max.y){if(Math.abs(dx)>Math.abs(dz)){next.x=q.x+Math.sign(dx||1)*.35;this.velocity.x=0;}else{next.z=q.z+Math.sign(dz||1)*.35;this.velocity.z=0;}}}
   p.copy(next);
  }});
- // Web Audio: generated ambience and short slap echo. No audio files.
+
+ // Canvas-generated high-resolution menu boards for each restaurant.
+ function makeMenu(x,title,accent,items){
+  const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const g=cv.getContext('2d');
+  const grad=g.createLinearGradient(0,0,1024,512);grad.addColorStop(0,'#121923');grad.addColorStop(1,'#263543');g.fillStyle=grad;g.fillRect(0,0,1024,512);
+  g.strokeStyle=accent;g.lineWidth=12;g.strokeRect(12,12,1000,488);g.fillStyle=accent;g.font='bold 64px Arial';g.fillText(title,42,92);
+  g.font='bold 36px Arial';items.forEach((s,i)=>{g.fillStyle='#fff5e7';g.fillText(s,48,178+i*76);g.fillStyle=accent;g.fillText(['$8.99','$6.50','$4.25'][i%3],820,178+i*76);});
+  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+  const board=document.createElement('a-plane');board.setAttribute('position',[x,2.85,15.02].join(' '));board.setAttribute('width','2.8');board.setAttribute('height','1.2');board.setAttribute('material',{src:tex,shader:'flat',side:'double'});document.querySelector('#menuBoards').appendChild(board);
+ }
+ makeMenu(-10,'NEON PIZZERIA','#ff67ad',['Classic cheese pizza','Pepperoni slice','Garlic knots']);
+ makeMenu(0,'RETRO BURGER DINER','#ffc45e',['Double smash burger','Crispy fries','Vanilla shake']);
+ makeMenu(10,'COFFEE + BOBA','#77ead1',['Iced caramel latte','Brown sugar boba','Strawberry milk tea']);
+ // Build simple, grabbable low-poly food props. All meshes are procedural primitives.
+ const foodRoot=document.querySelector('#foodItems');
+ function foodPart(parent,tag,pos,scale,color,extra){const e=document.createElement(tag);e.setAttribute('position',pos.join(' '));if(scale)e.setAttribute('scale',scale.join(' '));if(color)e.setAttribute('color',color);if(extra)Object.keys(extra).forEach(k=>e.setAttribute(k,extra[k]));parent.appendChild(e);return e;}
+ function foodItem(kind,pos){
+  const root=document.createElement('a-entity');root.setAttribute('position',pos.join(' '));root.setAttribute('food-grabbable','');root.dataset.kind=kind;foodRoot.appendChild(root);
+  if(kind==='pizza-box'){foodPart(root,'a-box',[0,0,0],[.72,.12,.62],'#e8c78c');foodPart(root,'a-box',[0,.075,0],[.74,.035,.64],'#f5dfb5');foodPart(root,'a-text',[0,.1,.02],null,'#a33b2b',{value:'PIZZA!','align':'center','width':'2'});}
+  if(kind==='burger'){foodPart(root,'a-cylinder',[0,-.09,0],[1,1,1],'#7a3e20',{radius:'.24',height:'.12'});foodPart(root,'a-sphere',[0,.02,0],[1.1,.35,1.05],'#e7b85e');foodPart(root,'a-box',[0,-.005,0],[.46,.045,.44],'#4f9b54');foodPart(root,'a-sphere',[0,.095,0],[1.05,.28,1.0],'#d9963f');}
+  if(kind==='fries'){foodPart(root,'a-box',[0,-.07,0],[.32,.25,.25],'#d83d32');for(let i=0;i<5;i++)foodPart(root,'a-box',[(i-2)*.055,.09,0],[.045,.28,.045],'#f7c84d');}
+  if(kind==='soda'||kind==='boba'){foodPart(root,'a-cylinder',[0,0,0],[1,1,1],kind==='soda'?'#e84c4c':'#9a5d42',{radius:'.14',height:'.38'});foodPart(root,'a-cylinder',[0,.2,0],[1,1,1],'#f6e7d5',{radius:'.15',height:'.035'});foodPart(root,'a-cylinder',[.025,.32,0],[1,1,1],'#f5f1df',{radius:'.018',height:'.25'});}
+  if(kind==='tray'){foodPart(root,'a-box',[0,0,0],[.65,.045,.42],'#a8b8c4');foodPart(root,'a-box',[0,.025,0],[.6,.018,.37],'#dce4e8');}
+  return root;
+ }
+ foodItem('pizza-box',[-11,1.78,15.35]);foodItem('burger',[-1,1.78,15.35]);foodItem('fries',[1,1.8,15.35]);foodItem('soda',[2,1.83,15.35]);foodItem('boba',[11,1.82,15.35]);foodItem('tray',[-7,.98,8.5]);foodItem('tray',[7,.98,8.5]);
+ // Grip-based grab/drop/throw with lightweight gravity, bounce, and floor friction.
+ const foodProps=[];
+ AFRAME.registerComponent('food-grabbable',{init(){this.v=V();this.heldBy=null;this.prevHand=null;this.bounces=0;foodProps.push(this);},tick(t,ms){
+  const dt=Math.min(.035,ms/1000);if(!dt)return;const gamepads=navigator.getGamepads?navigator.getGamepads():[];
+  let session=scene.renderer&&scene.renderer.xr&&scene.renderer.xr.getSession(),sources=session?[...session.inputSources]:[];
+  if(this.heldBy){
+   const hand=this.heldBy.el,wp=V();hand.object3D.getWorldPosition(wp);const target=wp.clone().add(V(0,-.13,-.28));this.el.object3D.position.copy(target);this.el.object3D.quaternion.copy(hand.object3D.getWorldQuaternion(new THREE.Quaternion()));
+   const src=this.heldBy.source;const grip=src&&src.gamepad&&src.gamepad.buttons[1]&&src.gamepad.buttons[1].pressed;
+   if(!grip){this.v.copy(this.heldBy.velocity).multiplyScalar(1.35);this.heldBy=null;audio.slap();}
+   return;
+  }
+  // Detect rising grip edge for either controller.
+  for(const source of sources){if(!source.gamepad||!source.handedness)continue;const grip=source.gamepad.buttons[1]&&source.gamepad.buttons[1].pressed;if(!grip)continue;
+   const selector=source.handedness==='left'?'#leftController':'#rightController',hand=document.querySelector(selector);if(!hand||!hand.object3D.visible)continue;
+   const hp=V();hand.object3D.getWorldPosition(hp);const op=this.el.object3D.position;if(hp.distanceTo(op)<.48){this.heldBy={el:hand,source,velocity:hand.components['hand-push']&&hand.components['hand-push'].lastVelocity?hand.components['hand-push'].lastVelocity.clone():V()};return;}
+  }
+  this.v.y-=9.8*dt;this.el.object3D.position.addScaledVector(this.v,dt);
+  const p=this.el.object3D.position;if(p.y<.13){p.y=.13;if(this.v.y<-.7){this.v.y*=-.34;this.v.x*=.72;this.v.z*=.72;this.bounces++;}else this.v.y=0;this.v.x*=.88;this.v.z*=.88;}
+  this.v.x*=.995;this.v.z*=.995;
+ }});
+ // Keep a short controller velocity sample for thrown objects.
+ const oldHandPush=AFRAME.components['hand-push'].Component.prototype.tick;
+ AFRAME.components['hand-push'].Component.prototype.tick=function(t,ms){const before=this.prev&&this.prev.clone();oldHandPush.call(this,t,ms);if(before&&this.prev)this.lastVelocity=this.prev.clone().sub(before).multiplyScalar(1000/Math.max(1,ms));};
+\n // Web Audio: generated ambience and short slap echo. No audio files.
  const audio={ctx:null,master:null,started:false,start(){if(this.started)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;this.ctx=new C();this.master=this.ctx.createGain();this.master.gain.value=.12;this.master.connect(this.ctx.destination);const osc=this.ctx.createOscillator(),gain=this.ctx.createGain(),filter=this.ctx.createBiquadFilter();osc.type='sine';osc.frequency.value=58;filter.type='lowpass';filter.frequency.value=120;gain.gain.value=.08;osc.connect(filter);filter.connect(gain);gain.connect(this.master);osc.start();this.started=true;},slap(){if(!this.ctx)this.start();if(!this.ctx)return;const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain(),d=this.ctx.createDelay(.4),fb=this.ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(55,t+.12);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);d.delayTime.value=.13;fb.gain.value=.2;o.connect(g);g.connect(this.master);g.connect(d);d.connect(fb);fb.connect(d);d.connect(this.master);o.start(t);o.stop(t+.24);}};
  document.addEventListener('pointerdown',()=>audio.start(),{once:true});document.querySelector('#vr').addEventListener('click',()=>{audio.start();scene.enterVR();});
  scene.addEventListener('enter-vr',()=>{audio.start();rig.components['gorilla-move'].velocity.set(0,0,0);});
