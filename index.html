@@ -323,12 +323,14 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   head.addEventListener('click',()=>{if(!scene.is('vr-mode'))document.body.requestPointerLock?.();});
  },tick(t,ms){
   const dt=Math.min(.035,ms/1000);if(dt<=0)return;const p=this.el.object3D.position;
-  if(!scene.is('vr-mode')){
+  {
+   const inVR=scene.is('vr-mode');
    const yaw=head.object3D.rotation.y,forward=V(-Math.sin(yaw),0,-Math.cos(yaw)),right=V(Math.cos(yaw),0,-Math.sin(yaw)),wish=V();
-   if(this.keys.KeyW||this.keys.ArrowUp)wish.add(forward);if(this.keys.KeyS||this.keys.ArrowDown)wish.sub(forward);if(this.keys.KeyD||this.keys.ArrowRight)wish.add(right);if(this.keys.KeyA||this.keys.ArrowLeft)wish.sub(right);
-   if(mobileInput.x||mobileInput.z){wish.addScaledVector(right,mobileInput.x);wish.addScaledVector(forward,-mobileInput.z);}
-   if(wish.lengthSq()){wish.normalize().multiplyScalar(15*dt);this.velocity.x+=wish.x;this.velocity.z+=wish.z;}
-   if((this.keys.Space||mobileInput.jump)&&this.grounded){this.velocity.y=5.8;this.grounded=false;}
+   if(inVR){const session=scene.renderer&&scene.renderer.xr&&scene.renderer.xr.getSession();if(session){for(const src of session.inputSources){if(!src.gamepad)continue;const a=src.gamepad.axes||[],sx=a.length>=4?a[2]:a[0],sy=a.length>=4?a[3]:a[1];if(Number.isFinite(sx)&&Number.isFinite(sy)&&Math.hypot(sx,sy)>.18){wish.addScaledVector(right,sx);wish.addScaledVector(forward,-sy);}}}}
+   if(!inVR){if(this.keys.KeyW||this.keys.ArrowUp)wish.add(forward);if(this.keys.KeyS||this.keys.ArrowDown)wish.sub(forward);if(this.keys.KeyD||this.keys.ArrowRight)wish.add(right);if(this.keys.KeyA||this.keys.ArrowLeft)wish.sub(right);}
+   if(!inVR&&(mobileInput.x||mobileInput.z)){wish.addScaledVector(right,mobileInput.x);wish.addScaledVector(forward,-mobileInput.z);}
+   if(wish.lengthSq()){wish.normalize().multiplyScalar(55*dt);this.velocity.x+=wish.x;this.velocity.z+=wish.z;}
+   if((!inVR&&(this.keys.Space||mobileInput.jump))&&this.grounded){this.velocity.y=5.8;this.grounded=false;}
   }
   this.velocity.y+=this.g*dt;
   // Momentum decay models air drag; contact friction is higher on ground.
@@ -894,7 +896,13 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  document.addEventListener('pointerdown',()=>audio.start(),{once:true});document.querySelector('#vr').addEventListener('click',()=>{audio.start();scene.enterVR();});
  scene.addEventListener('enter-vr',()=>{audio.start();rig.components['gorilla-move'].velocity.set(0,0,0);});
  // Reduce GPU load on mobile Quest while keeping crisp edges.
- if(/OculusBrowser|Quest/i.test(navigator.userAgent)){scene.setAttribute('renderer','antialias:false; colorManagement:true; physicallyCorrectLights:false; sortObjects:true');}
+ if(/OculusBrowser|Quest/i.test(navigator.userAgent)){scene.setAttribute('renderer','antialias:false; colorManagement:false; physicallyCorrectLights:false; sortObjects:false; precision:mediump');}
+ // Low-cost mobile/Quest rendering: no real-time point lights or mesh shadows.
+ const lowPower=/OculusBrowser|Quest|Android/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches;
+ if(lowPower){scene.object3D.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}if(o.isPointLight)o.visible=false;});
+  const tuneLowPower=()=>{if(scene.renderer){scene.renderer.setPixelRatio(.7);scene.renderer.shadowMap.enabled=false;scene.renderer.shadowMap.autoUpdate=false;}};
+  scene.addEventListener('renderstart',tuneLowPower,{once:true});setTimeout(tuneLowPower,1200);window.addEventListener('resize',tuneLowPower);
+ }
 })();
 </script>
 </body>
