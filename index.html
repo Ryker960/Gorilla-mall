@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Gorilla Mall VR</title>
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"></script>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial}
+#help{position:fixed;z-index:9;top:10px;left:10px;max-width:290px;padding:12px;background:#17233eee;color:white;border-radius:12px;font-size:14px}
+#help button{padding:9px 14px;border:0;border-radius:8px;background:#59e0bd;font-weight:bold;margin:5px 5px 0 0}
+</style>
+</head>
+<body>
+<div id="help"><b>GORILLA MALL VR</b><br>Push your controller hands against the floor or walls to launch yourself. No legs. On mobile/desktop use WASD or the on-screen pad.<br><button id="vr">ENTER VR</button><button id="reset">RESET</button><div id="state">Loading…</div></div>
+<a-scene background="color:#bce9ff" renderer="colorManagement:true" vr-mode-ui="enabled:false" webxr="optionalFeatures: local-floor, bounded-floor">
+<a-sky color="#c5edff"></a-sky>
+<a-plane position="0 0 0" rotation="-90 0 0" width="42" height="42" color="#e9edf4"></a-plane>
+<a-plane position="0 8 0" rotation="90 0 0" width="42" height="42" color="#ffffff"></a-plane>
+<a-box position="0 4 -21" width="42" height="8" depth=".5" color="#e4f5ff"></a-box>
+<a-box position="0 4 21" width="42" height="8" depth=".5" color="#e4f5ff"></a-box>
+<a-box position="-21 4 0" width=".5" height="8" depth="42" color="#e4f5ff"></a-box>
+<a-box position="21 4 0" width=".5" height="8" depth="42" color="#e4f5ff"></a-box>
+<!-- Upper balcony floor with an open central atrium -->
+<a-box position="0 4 0" width="30" height=".35" depth="30" color="#c9d7e8"></a-box>
+<a-box position="0 4.25 -14.8" width="30" height=".5" depth=".22" color="#4fc6d6"></a-box>
+<a-box position="0 4.25 14.8" width="30" height=".5" depth=".22" color="#4fc6d6"></a-box>
+<a-box position="-14.8 4.25 0" width=".22" height=".5" depth="30" color="#4fc6d6"></a-box>
+<a-box position="14.8 4.25 0" width=".22" height=".5" depth="30" color="#4fc6d6"></a-box>
+<!-- Pillars -->
+<a-cylinder position="-8 2 -8" radius=".65" height="4" color="#ffb34d"></a-cylinder>
+<a-cylinder position="8 2 -8" radius=".65" height="4" color="#9a8cff"></a-cylinder>
+<a-cylinder position="-8 2 8" radius=".65" height="4" color="#ff7ca8"></a-cylinder>
+<a-cylinder position="8 2 8" radius=".65" height="4" color="#65d6a5"></a-cylinder>
+<a-cylinder position="-8 6 -8" radius=".65" height="4" color="#ffb34d"></a-cylinder>
+<a-cylinder position="8 6 -8" radius=".65" height="4" color="#9a8cff"></a-cylinder>
+<a-cylinder position="-8 6 8" radius=".65" height="4" color="#ff7ca8"></a-cylinder>
+<a-cylinder position="8 6 8" radius=".65" height="4" color="#65d6a5"></a-cylinder>
+<!-- Ground floor stores -->
+<a-box position="-15 1.6 -13" width="10" height="3.2" depth="5" color="#ffd16b"></a-box>
+<a-text value="BANANA BAY" position="-18.5 2.5 -10.4" width="8" color="#654000"></a-text>
+<a-box position="15 1.6 -13" width="10" height="3.2" depth="5" color="#8edbff"></a-box>
+<a-text value="PIXEL PLANET" position="11.5 2.5 -10.4" width="8" color="#124b77"></a-text>
+<a-box position="-15 1.6 13" width="10" height="3.2" depth="5" color="#c9a5ff"></a-box>
+<a-text value="SNEAKER SPOT" position="-18.5 2.5 10.4" width="8" color="#482477"></a-text>
+<a-box position="15 1.6 13" width="10" height="3.2" depth="5" color="#ff9cbd"></a-box>
+<a-text value="SWEET STREET" position="11.5 2.5 10.4" width="8" color="#792746"></a-text>
+<!-- Upper floor shops -->
+<a-box position="-15 5.8 -13" width="9" height="2.5" depth="4" color="#ffe0a0"></a-box><a-text value="TOY JUNGLE" position="-18 6.3 -10.8" width="7" color="#63440c"></a-text>
+<a-box position="15 5.8 -13" width="9" height="2.5" depth="4" color="#a5e6d3"></a-box><a-text value="CAFE CLOUD" position="12 6.3 -10.8" width="7" color="#155344"></a-text>
+<a-box position="-15 5.8 13" width="9" height="2.5" depth="4" color="#f6b5d1"></a-box><a-text value="STYLE LAB" position="-18 6.3 10.8" width="7" color="#793650"></a-text>
+<a-box position="15 5.8 13" width="9" height="2.5" depth="4" color="#b8c4ff"></a-box><a-text value="GAME ZONE" position="12 6.3 10.8" width="7" color="#303d83"></a-text>
+<!-- Escalator ramps and handrails -->
+<a-box position="-3.7 1.05 -5.5" rotation="0 0 -13" width="3.2" height=".25" depth="10" color="#536175"></a-box>
+<a-box position="-5.3 1.45 -5.5" rotation="0 0 -13" width=".15" height=".9" depth="10" color="#b5e6ed"></a-box>
+<a-box position="-2.1 .7 -5.5" rotation="0 0 -13" width=".15" height=".9" depth="10" color="#b5e6ed"></a-box>
+<a-box position="3.7 1.05 5.5" rotation="0 0 13" width="3.2" height=".25" depth="10" color="#536175"></a-box>
+<a-box position="2.1 1.45 5.5" rotation="0 0 13" width=".15" height=".9" depth="10" color="#b5e6ed"></a-box>
+<a-box position="5.3 .7 5.5" rotation="0 0 13" width=".15" height=".9" depth="10" color="#b5e6ed"></a-box>
+<!-- Legless player rig -->
+<a-entity id="rig" position="0 1.15 4">
+<a-camera id="cam" position="0 .55 0" look-controls="pointerLockEnabled:true"></a-camera>
+<a-entity id="lh" hand-controls="hand:left;handModelStyle:cartoon;color:#ffcc88"></a-entity>
+<a-entity id="rh" hand-controls="hand:right;handModelStyle:cartoon;color:#ffcc88"></a-entity>
+</a-entity>
+<a-entity light="type:ambient;intensity:1.15"></a-entity>
+<a-entity light="type:directional;intensity:1.1" position="-4 10 5"></a-entity>
+</a-scene>
+<script>
+(() => {
+const scene=document.querySelector('a-scene'),rig=document.querySelector('#rig'),cam=document.querySelector('#cam');
+const lh=document.querySelector('#lh'),rh=document.querySelector('#rh'),state=document.querySelector('#state');
+const world=new CANNON.World({gravity:new CANNON.Vec3(0,-9.82,0)});
+world.broadphase=new CANNON.SAPBroadphase(world);
+world.defaultContactMaterial.friction=0;
+const player=new CANNON.Body({mass:1,shape:new CANNON.Sphere(.3),linearDamping:.08});
+player.position.set(0,1.15,4);player.fixedRotation=true;world.addBody(player);
+const colliders=[];
+function box(x,y,z,w,h,d){const b=new CANNON.Body({mass:0});b.addShape(new CANNON.Box(new CANNON.Vec3(w/2,h/2,d/2)));b.position.set(x,y,z);world.addBody(b);colliders.push({min:new THREE.Vector3(x-w/2,y-h/2,z-d/2),max:new THREE.Vector3(x+w/2,y+h/2,z+d/2)});}
+box(0,-.25,0,42,.5,42);box(0,8.25,0,42,.5,42);
+box(0,4,-21,42,8,.5);box(0,4,21,42,8,.5);box(-21,4,0,.5,8,42);box(21,4,0,.5,8,42);
+box(0,4,0,30,.35,30);
+[[-8,-8],[8,-8],[-8,8],[8,8]].forEach(([x,z])=>{box(x,2,z,1.3,4,1.3);box(x,6,z,1.3,4,1.3);});
+[[-15,1.6,-13],[15,1.6,-13],[-15,1.6,13],[15,1.6,13]].forEach(([x,y,z])=>box(x,y,z,10,3.2,5));
+const prev={left:null,right:null},radius=.18;
+function pos(el){const v=new THREE.Vector3();el.object3D.getWorldPosition(v);return v;}
+function push(el,key,dt){
+if(!el.object3D||!el.object3D.visible)return;
+const p=pos(el),old=prev[key];prev[key]=p.clone();if(!old||dt<=0)return;
+const hv=p.clone().sub(old).multiplyScalar(1/dt);if(hv.length()>12)hv.setLength(12);
+let normal=null,dist=Infinity;
+if(p.y<.28){dist=Math.abs(p.y-radius);normal=new THREE.Vector3(0,1,0);}
+for(const b of colliders){const q=new THREE.Vector3(Math.max(b.min.x,Math.min(b.max.x,p.x)),Math.max(b.min.y,Math.min(b.max.y,p.y)),Math.max(b.min.z,Math.min(b.max.z,p.z)));const delta=p.clone().sub(q),d=delta.length();if(d<dist){if(d>.0001){dist=d;normal=delta.normalize();}else{const fs=[[p.x-b.min.x,new THREE.Vector3(-1,0,0)],[b.max.x-p.x,new THREE.Vector3(1,0,0)],[p.y-b.min.y,new THREE.Vector3(0,-1,0)],[b.max.y-p.y,new THREE.Vector3(0,1,0)],[p.z-b.min.z,new THREE.Vector3(0,0,-1)],[b.max.z-p.z,new THREE.Vector3(0,0,1)]].sort((a,b)=>a[0]-b[0]);dist=0;normal=fs[0][1];}}}
+if(normal&&dist<radius+.035){const into=hv.dot(normal);if(into<-.12){const impulse=-into*.88;player.velocity.x+=normal.x*impulse;player.velocity.y+=normal.y*impulse;player.velocity.z+=normal.z*impulse;const speed=Math.hypot(player.velocity.x,player.velocity.z);if(speed>9){player.velocity.x*=9/speed;player.velocity.z*=9/speed;}player.velocity.y=Math.max(-12,Math.min(9,player.velocity.y));}}
+}
+let keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let yaw=0,pitch=0,drag=false;document.addEventListener('mousedown',()=>drag=true);document.addEventListener('mouseup',()=>drag=false);
+document.addEventListener('mousemove',e=>{if(!drag||scene.is('vr-mode'))return;yaw-=e.movementX*.0025;pitch=Math.max(-1.2,Math.min(1.2,pitch-e.movementY*.0025));rig.object3D.rotation.y=yaw;cam.object3D.rotation.x=pitch;});
+let last=performance.now();
+function loop(){requestAnimationFrame(loop);if(!scene.hasLoaded)return;const now=performance.now(),dt=Math.min(.033,(now-last)/1000);last=now;
+if(scene.is('vr-mode')){push(lh,'left',dt);push(rh,'right',dt);}
+else{const f=new THREE.Vector3();cam.object3D.getWorldDirection(f);f.y=0;f.normalize();const r=new THREE.Vector3().crossVectors(f,new THREE.Vector3(0,1,0)).normalize();const wish=new THREE.Vector3();if(keys.w)wish.add(f);if(keys.s)wish.sub(f);if(keys.d)wish.add(r);if(keys.a)wish.sub(r);if(wish.lengthSq()){wish.normalize().multiplyScalar(5);player.velocity.x+=(wish.x-player.velocity.x)*Math.min(1,dt*5);player.velocity.z+=(wish.z-player.velocity.z)*Math.min(1,dt*5);}}
+world.step(1/90,dt,3);rig.object3D.position.set(player.position.x,player.position.y,player.position.z);state.textContent='Physics running · '+player.velocity.length().toFixed(1)+' m/s';}
+scene.addEventListener('loaded',()=>{state.textContent='Ready — enter VR and push your hands on surfaces';loop();});
+document.querySelector('#vr').onclick=()=>scene.enterVR().catch(()=>state.textContent='Open this page in Quest Browser using HTTPS to enter VR.');
+document.querySelector('#reset').onclick=()=>{player.position.set(0,1.15,4);player.velocity.set(0,0,0);prev.left=prev.right=null;};
+})();
+</script>
+</body></html>
