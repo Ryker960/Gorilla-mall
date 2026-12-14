@@ -677,10 +677,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  // GRAND MOVIE THEATER — fixed, curated public-domain playlist only.
  // No URL input, browser, iframe, or external-navigation controls exist.
  const moviePlaylist=[
-  {title:'The Cabinet of Dr. Caligari',runtime:'51 min',url:'https://ia902701.us.archive.org/8/items/DasKabinettdesDoktorCaligariTheCabinetofDrCaligari/The_Cabinet_of_Dr._Caligari_512kb.mp4'},
-  {title:'A Trip to the Moon',runtime:'14 min',url:'https://archive.org/download/le-voyage-dans-la-lune-a-trip-to-the-moon-1902/Le%20voyage%20dans%20la%20Lune%20-%20A%20Trip%20to%20the%20Moon%20(1902).mp4'},
-  {title:'Nosferatu',runtime:'94 min',url:'https://archive.org/download/nosferatu_1922/nosferatu_1922_512kb.mp4'},
-  {title:'Night of the Living Dead',runtime:'96 min',url:'https://archive.org/download/night_of_the_living_dead/night_of_the_living_dead_512kb.mp4'}
+  {title:'Lilo & Stitch (2025)',runtime:'1 hr 48 min',url:'',room:'Theater 1'},
  ];
  const theaterRoot=new THREE.Group();theaterRoot.name='Curated Movie Theater';scene.object3D.add(theaterRoot);
  const tMat=(color,metalness=.15,roughness=.55,emissive=0x000000,intensity=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:intensity});
@@ -719,7 +716,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  for(let z=-5.8;z<=5.8;z+=1.45)tBox(.07,.07,.07,tNeon(0xffb34d),V(-10.2,4.18,z));
  // Canvas poster artwork is generated locally; each poster is a physical slap target.
  const posterTargets=[],movieButtonTargets=[];
- const posterColors=['#ff345d','#42b9ef','#b18cff','#f0a94b'];
+ const posterColors=['#ff345d'];
  function makePosterTexture(movie,index){
   const cv=document.createElement('canvas');cv.width=384;cv.height=560;const c=cv.getContext('2d');
   const grad=c.createLinearGradient(0,0,384,560);grad.addColorStop(0,posterColors[index]);grad.addColorStop(1,'#090d20');c.fillStyle=grad;c.fillRect(0,0,384,560);
@@ -767,7 +764,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  let theaterDim=false,currentMovie=-1;
  function loadCuratedMovie(index){
   const movie=moviePlaylist[index];if(!movie)return;
-  currentMovie=index;movieScreen.material=new THREE.MeshBasicMaterial({map:movieTexture,side:THREE.DoubleSide});
+  currentMovie=index;
+  if(!movie.url){drawStandby('WATCH VIA LICENSED STREAMING');return;}
+  movieScreen.material=new THREE.MeshBasicMaterial({map:movieTexture,side:THREE.DoubleSide});
   movieVideo.pause();movieVideo.src=movie.url;movieVideo.load();
   drawStandby('LOADING: '+movie.title);
   const onReady=()=>{movieVideo.removeEventListener('canplay',onReady);movieVideo.play().then(()=>{movieScreen.material.map=movieTexture;movieScreen.material.needsUpdate=true;}).catch(()=>drawStandby('PRESS PLAY TO START'));};
@@ -802,6 +801,66 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  scene.setAttribute('theater-runtime','');
  // When a movie ends, restore the local standby artwork; never navigate away.
  movieVideo.addEventListener('ended',()=>{movieScreen.material=standbyMaterial;drawStandby('SCREENING COMPLETE');});
+
+ // FIVE MORE PRIVATE CINEMA ROOMS: each film gets its own enclosed room,
+ // screen, tiered seats, glowing title sign, and physical poster kiosk.
+ // Copyrighted films are represented as room selections; no unlicensed stream is embedded.
+ const extraCinemaFilms=[
+  {title:'Mickey Mouse Home Alone',runtime:'Special screening',color:'#efb83d'},
+  {title:'Five Nights at Freddy’s',runtime:'2023 • 1 hr 49 min',color:'#a94738'},
+  {title:'Cars',runtime:'2006 • 1 hr 57 min',color:'#d84a32'},
+  {title:'Jingle All the Way',runtime:'1996 • 1 hr 29 min',color:'#238b55'},
+  {title:'Elf',runtime:'2003 • 1 hr 37 min',color:'#3b9d65'}
+ ];
+ function makeCinemaRoom(film,index,cx,cz){
+  const floorY=4.02,wallY=5.82;
+  const wallMat=tMat(0x171b2b,.22,.48),floorMat=tMat(0x24283a,.12,.72),trim=tNeon(0xffbd5a);
+  // Room shell, open entry on the west side facing the connecting concourse.
+  tBox(10,.18,9,floorMat,V(cx,floorY,cz));
+  tBox(10,.18,9,tMat(0x101522),V(cx,7.62,cz));
+  tBox(.18,3.6,9,wallMat,V(cx+5,wallY,cz));
+  tBox(10,3.6,.18,wallMat,V(cx,wallY,cz-4.5));
+  tBox(10,3.6,.18,wallMat,V(cx,wallY,cz+4.5));
+  // Back screen wall and giant screen.
+  tBox(.2,3.6,9,wallMat,V(cx-5,wallY,cz));
+  tBox(.12,3.1,6.3,tMat(0x080a12,.45,.2),V(cx-4.82,6.05,cz));
+  const sc=document.createElement('canvas');sc.width=1024;sc.height=512;const q=sc.getContext('2d');
+  q.fillStyle='#080b18';q.fillRect(0,0,1024,512);q.strokeStyle=film.color;q.lineWidth=14;q.strokeRect(18,18,988,476);
+  q.textAlign='center';q.fillStyle='#fff';q.font='bold 66px Arial';q.fillText(film.title,512,205);
+  q.fillStyle='#ffe6b0';q.font='34px Arial';q.fillText('PRIVATE SCREENING ROOM',512,285);
+  q.fillStyle='#a9dff4';q.font='27px Arial';q.fillText('Play through an authorized streaming service',512,365);
+  tPlane(5.9,2.95,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),side:THREE.DoubleSide}),V(cx-4.68,6.08,cz),{y:Math.PI/2});
+  // Tiered seats all face the screen.
+  for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+   const x=cx+1.25+row*1.05,z=cz-3+col*3;
+   tBox(.82,.42,.95,tMat(0x922642,.05,.82),V(x,4.48+row*.2,z));
+   tBox(.82,.5,.16,tMat(0x54172a,.05,.82),V(x+.34,4.78+row*.2,z));
+  }
+  // Glowing individual-room marquee and poster kiosk at the entrance.
+  const sign=document.createElement('canvas');sign.width=1024;sign.height=190;const g=sign.getContext('2d');
+  g.fillStyle='#080d1a';g.fillRect(0,0,1024,190);g.shadowColor=film.color;g.shadowBlur=26;g.fillStyle='#fff';g.textAlign='center';g.font='bold 72px Arial';g.fillText(film.title,512,112);
+  tBox(.12,.8,7.8,tMat(0x080d1a,.35,.25),V(cx+.1,7.05,cz));
+  tPlane(7.45,.65,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sign),side:THREE.DoubleSide}),V(cx+.02,7.05,cz),{y:Math.PI/2});
+  const poster=document.createElement('canvas');poster.width=384;poster.height=560;const p=poster.getContext('2d');
+  const grad=p.createLinearGradient(0,0,384,560);grad.addColorStop(0,film.color);grad.addColorStop(1,'#090d20');p.fillStyle=grad;p.fillRect(0,0,384,560);
+  p.strokeStyle='#fff0c7';p.lineWidth=9;p.strokeRect(14,14,356,532);p.textAlign='center';p.fillStyle='#fff';p.font='bold 26px Arial';p.fillText('GRAND CINEMA',192,78);
+  p.font='bold 36px Arial';const words=film.title.split(' ');let line='',yy=275;
+  words.forEach(w=>{const test=line?line+' '+w:w;if(p.measureText(test).width>320){p.fillText(line,192,yy);line=w;yy+=48;}else line=test;});if(line)p.fillText(line,192,yy);
+  p.fillStyle='#fff0c7';p.font='25px Arial';p.fillText(film.runtime,192,455);p.font='bold 23px Arial';p.fillText('ROOM '+(index+2),192,510);
+  const posterTex=new THREE.CanvasTexture(poster);
+  tBox(.28,1.8,1.35,tNeon(parseInt(film.color.slice(1),16)),V(cx+.1,5.45,cz-3.15));
+  tPlane(1.12,1.62,new THREE.MeshBasicMaterial({map:posterTex,side:THREE.DoubleSide}),V(cx-.08,5.45,cz-3.15),{y:Math.PI/2});
+  const glow=new THREE.PointLight(parseInt(film.color.slice(1),16),.8,5);glow.position.set(cx-.3,6.8,cz);theaterRoot.add(glow);
+ }
+ const cinemaRoomSpots=[
+  [27,-11],[27,0],[27,11],[39,-11],[39,0]
+ ];
+ extraCinemaFilms.forEach((film,i)=>makeCinemaRoom(film,i,cinemaRoomSpots[i][0],cinemaRoomSpots[i][1]));
+ // A lit upper-level concourse joins the existing Lilo & Stitch cinema to the five new rooms.
+ tBox(10,.18,4,tMat(0x252b3a,.15,.6),V(21.5,4.02,0));
+ tBox(.12,.12,4,tNeon(0x00dfff),V(21.5,4.18,-1.9));
+ tBox(.12,.12,4,tNeon(0x00dfff),V(21.5,4.18,1.9));
+
 
  document.addEventListener('pointerdown',()=>audio.start(),{once:true});document.querySelector('#vr').addEventListener('click',()=>{audio.start();scene.enterVR();});
  scene.addEventListener('enter-vr',()=>{audio.start();rig.components['gorilla-move'].velocity.set(0,0,0);});
