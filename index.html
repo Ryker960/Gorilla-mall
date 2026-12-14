@@ -418,10 +418,10 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   box(1.15,1.95,.95,cabinetBody,V(x,y,z));
   box(1.22,.12,1.02,cabinetGlow,V(x,y+1.02,z));
   box(.86,.66,.045,cabinetEdge,V(x-.02,y+.42,z-.49));
-  const tex=makePixelScreen(i+row*4),screen=new THREE.Mesh(new THREE.PlaneGeometry(.78,.56),new THREE.MeshBasicMaterial({map:tex}));screen.position.set(x-.02,y+.43,z-.515);arcadeRoot.add(screen);
-  box(.84,.045,.4,mat(0x111827,.3,.3),V(x,y-.08,z-.5));
-  [-.23,0,.23].forEach((dx,k)=>{const button=mesh(new THREE.SphereGeometry(.055,12,8),neon([0xff4fc8,0x00eaff,0xffdf4f][k]),V(x+dx,y-.02,z-.58));});
-  const stick=mesh(new THREE.CylinderGeometry(.035,.05,.18,12),mat(0xd4e4ee,.8,.25),V(x-.32,y-.01,z-.56));stick.rotation.z=.18;
+  const tex=makePixelScreen(i+row*4),screen=new THREE.Mesh(new THREE.PlaneGeometry(.78,.56),new THREE.MeshBasicMaterial({map:tex}));screen.position.set(x-.515,y+.43,z);screen.rotation.y=-Math.PI/2;arcadeRoot.add(screen);
+  box(.045,.66,.86,mat(0x111827,.3,.3),V(x-.49,y+.42,z));
+  [-.23,0,.23].forEach((dz,k)=>{mesh(new THREE.SphereGeometry(.055,12,8),neon([0xff4fc8,0x00eaff,0xffdf4f][k]),V(x-.59,y-.02,z+dz));});
+  const stick=mesh(new THREE.CylinderGeometry(.035,.05,.18,12),mat(0xd4e4ee,.8,.25),V(x-.58,y-.01,z-.32));stick.rotation.z=.18;
  }
  // Prize counter at the rear-right with glowing shelves and colorful prizes.
  box(3.4,1.05,.85,mat(0x24243c,.45,.28),V(16.55,4.62,-5.65));
@@ -533,9 +533,13 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   cable.position.set(clawState.x,(6.68+clawState.y)/2,clawState.z);cable.scale.y=Math.max(.1,6.68-clawState.y);
   clawHub.position.set(clawState.x,clawState.y,clawState.z);clawFingers.forEach((f,i)=>{f.position.set(clawState.x+Math.cos(i*2.094)*.16,clawState.y-.28,clawState.z+Math.sin(i*2.094)*.16);});
   // A won plush can be picked up with grip and carried away from the prize chute.
-  if(chutePrize.visible){const h=hands.find(h=>h.source&&h.source.gamepad&&h.source.gamepad.buttons[1]&&h.source.gamepad.buttons[1].pressed&&h.p.distanceTo(chutePrize.position)<.48);if(h){chutePrize.position.copy(h.p).add(V(0,-.12,-.28));}}
+  if(chutePrize.visible){
+  if(chutePrize.userData.held){const held=chutePrize.userData.held;chutePrize.position.copy(held.p).add(V(0,-.12,-.28));const pressed=held.source&&held.source.gamepad&&held.source.gamepad.buttons[1]&&held.source.gamepad.buttons[1].pressed;if(!pressed){chutePrize.userData.held=null;chutePrize.userData.velocity=held.velocity.clone().multiplyScalar(1.2);}}
+  else {const h=hands.find(h=>h.source&&h.source.gamepad&&h.source.gamepad.buttons[1]&&h.source.gamepad.buttons[1].pressed&&h.p.distanceTo(chutePrize.position)<.48);if(h)chutePrize.userData.held=h;}
  }
- scene.addEventListener('loaded',()=>{if(!scene.__arcadeLoop){scene.__arcadeLoop=true;scene.addEventListener('tick',animateArcade);}});
+ }
+ AFRAME.registerComponent('arcade-runtime',{tick(){animateArcade();}});
+ scene.setAttribute('arcade-runtime','');
 
  document.addEventListener('pointerdown',()=>audio.start(),{once:true});document.querySelector('#vr').addEventListener('click',()=>{audio.start();scene.enterVR();});
  scene.addEventListener('enter-vr',()=>{audio.start();rig.components['gorilla-move'].velocity.set(0,0,0);});
