@@ -367,6 +367,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  const mirrorLabel=document.createElement('a-text');mirrorLabel.setAttribute('value','FULL-LENGTH MIRROR');mirrorLabel.setAttribute('position','-12.25 4.72 -16.35');mirrorLabel.setAttribute('align','center');mirrorLabel.setAttribute('color','#d9f8ff');mirrorLabel.setAttribute('width','4');scene.appendChild(mirrorLabel);
 
 
+ {
  // CLOTHING + HAT BOUTIQUE: procedural shelves, accessories, grip equipping and slap dye station.
  const boutique=new THREE.Group();boutique.name='Procedural clothing boutique';scene.object3D.add(boutique);
  const storeCenter=V(-12.25,0,-10.9);
@@ -456,6 +457,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   }
  }});
  scene.setAttribute('boutique-runtime','');
+ } // End isolated boutique scope.
 
  // Canvas-generated high-resolution menu boards for each restaurant.
  function makeMenu(x,title,accent,items){
@@ -527,9 +529,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  box(.055,.055,13,neon(0xff28c8),V(18.28,6.8,0));
  box(5.8,.72,.12,mat(0x101326,.35,.3),V(13.1,7.05,-6.73));
  // Canvas neon title.
- const boutiqueSignCanvas=document.createElement('canvas');boutiqueSignCanvas.width=1024;boutiqueSignCanvas.height=256;const sg=boutiqueSignCanvas.getContext('2d');
+ const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=256;const sg=signCanvas.getContext('2d');
  sg.fillStyle='#0b1024';sg.fillRect(0,0,1024,256);sg.shadowColor='#00eaff';sg.shadowBlur=28;sg.font='bold 112px Arial';sg.textAlign='center';sg.fillStyle='#e7ffff';sg.fillText('NEON ARCADE',512,160);
- const boutiqueSignTex=new THREE.CanvasTexture(boutiqueSignCanvas);mesh(new THREE.PlaneGeometry(5.6,.7),new THREE.MeshBasicMaterial({map:boutiqueSignTex,transparent:false}),V(13.1,7.05,-6.65),{y:0});
+ const signTex=new THREE.CanvasTexture(signCanvas);mesh(new THREE.PlaneGeometry(5.6,.7),new THREE.MeshBasicMaterial({map:signTex,transparent:false}),V(13.1,7.05,-6.65),{y:0});
  // Pixel-art arcade cabinet screens: every screen gets its own animated canvas.
  const cabinetScreens=[];
  function makePixelScreen(seed){
