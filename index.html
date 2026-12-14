@@ -9,11 +9,20 @@
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;font-family:system-ui,Arial}
 #panel{position:fixed;z-index:5;left:12px;top:12px;padding:11px 13px;max-width:270px;color:#f5f7fa;background:#101820d9;border:1px solid #ffffff30;border-radius:12px;font-size:12px;line-height:1.45;pointer-events:none}
 #panel strong{color:#8ef0cf}#vr{position:fixed;z-index:6;right:12px;top:12px;border:0;border-radius:10px;padding:12px 15px;background:#8ef0cf;color:#10251f;font-weight:800}
+#mobileUI{display:none;position:fixed;inset:0;z-index:8;pointer-events:none;touch-action:none;font-family:system-ui,Arial}
+#stickBase{position:absolute;left:22px;bottom:24px;width:132px;height:132px;border-radius:50%;background:#10251f88;border:2px solid #dfffff99;pointer-events:auto;touch-action:none}
+#stickKnob{position:absolute;left:39px;top:39px;width:54px;height:54px;border-radius:50%;background:#8ef0cfdd;border:2px solid #fff;box-shadow:0 2px 12px #0008}
+#lookPad{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:auto;touch-action:none}
+#mobileButtons{position:absolute;right:18px;bottom:24px;display:flex;flex-direction:column;gap:12px;pointer-events:auto}
+.mobileBtn{border:2px solid #ffffffaa;border-radius:16px;padding:15px 18px;min-width:88px;background:#10251fdd;color:#fff;font-weight:800;font-size:14px;touch-action:none}
+#mobileHint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);color:#fff;background:#101820aa;border-radius:10px;padding:6px 10px;font-size:11px;white-space:nowrap}
+@media (hover:none) and (pointer:coarse){#mobileUI{display:block}#panel{top:10px;left:10px;max-width:190px;font-size:10px}#vr{top:10px;right:10px;padding:10px 12px}body{overscroll-behavior:none;touch-action:none}}
 </style>
 </head>
 <body>
 <div id="panel"><strong>GORILLA MALL</strong><br>Desktop: WASD move · mouse look · Space jump<br>Quest: push either controller/hand against surfaces to launch away.<br><small>Procedural materials • custom physics • no downloaded models or textures</small></div>
 <button id="vr">ENTER VR</button>
+<div id="mobileUI" aria-label="Mobile game controls"><div id="lookPad"></div><div id="stickBase"><div id="stickKnob"></div></div><div id="mobileButtons"><button class="mobileBtn" id="jumpBtn">JUMP</button><button class="mobileBtn" id="centerBtn">CENTER</button></div><div id="mobileHint">Left joystick: move · Drag right side: look</div></div>
 <a-scene id="scene" renderer="antialias:true; colorManagement:true; physicallyCorrectLights:true; sortObjects:true" background="color:#b8d9e8" fog="type:linear;color:#c9e0e9;near:28;far:85" vr-mode-ui="enabled:true" webxr="optionalFeatures: local-floor, bounded-floor">
 <a-assets>
  <canvas id="marbleCanvas" width="1024" height="1024"></canvas>
@@ -303,6 +312,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   }
   this.wasTouch=touching;this.prev.copy(p);
  }});
+ const mobileInput={x:0,z:0,jump:false};
  AFRAME.registerComponent('gorilla-move',{init(){
   this.velocity=V();this.g=-9.8;this.grounded=false;this.keys={};this.lastMouse=null;this.yaw=0;
   window.addEventListener('keydown',e=>{this.keys[e.code]=true;if(e.code==='Space')e.preventDefault();});
@@ -314,8 +324,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   if(!scene.is('vr-mode')){
    const yaw=head.object3D.rotation.y,forward=V(-Math.sin(yaw),0,-Math.cos(yaw)),right=V(Math.cos(yaw),0,-Math.sin(yaw)),wish=V();
    if(this.keys.KeyW||this.keys.ArrowUp)wish.add(forward);if(this.keys.KeyS||this.keys.ArrowDown)wish.sub(forward);if(this.keys.KeyD||this.keys.ArrowRight)wish.add(right);if(this.keys.KeyA||this.keys.ArrowLeft)wish.sub(right);
+   if(mobileInput.x||mobileInput.z){wish.addScaledVector(right,mobileInput.x);wish.addScaledVector(forward,-mobileInput.z);}
    if(wish.lengthSq()){wish.normalize().multiplyScalar(15*dt);this.velocity.x+=wish.x;this.velocity.z+=wish.z;}
-   if(this.keys.Space&&this.grounded){this.velocity.y=5.8;this.grounded=false;}
+   if((this.keys.Space||mobileInput.jump)&&this.grounded){this.velocity.y=5.8;this.grounded=false;}
   }
   this.velocity.y+=this.g*dt;
   // Momentum decay models air drag; contact friction is higher on ground.
@@ -863,6 +874,21 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  tBox(.12,.12,54,tNeon(0x00dfff),V(24.1,4.18,0));
 
 
+ // Phone/tablet controls: left virtual joystick, right-side swipe look, jump button.
+ const mobileStickBaseEl=document.querySelector('#stickBase'),mobileStickKnobEl=document.querySelector('#stickKnob'),mobileLookPadEl=document.querySelector('#lookPad');
+ let mobileStickPointer=null,mobileLookPointer=null,mobileLastLook=null;
+ function mobileUpdateStick(e){const r=mobileStickBaseEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=43,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max;}mobileInput.x=dx/max;mobileInput.z=-dy/max;mobileStickKnobEl.style.transform='translate('+dx+'px,'+dy+'px)';}
+ mobileStickBaseEl.addEventListener('pointerdown',e=>{e.preventDefault();mobileStickPointer=e.pointerId;mobileStickBaseEl.setPointerCapture(e.pointerId);mobileUpdateStick(e);});
+ mobileStickBaseEl.addEventListener('pointermove',e=>{if(e.pointerId===mobileStickPointer)mobileUpdateStick(e);});
+ function mobileReleaseStick(e){if(e.pointerId!==mobileStickPointer)return;mobileStickPointer=null;mobileInput.x=0;mobileInput.z=0;mobileStickKnobEl.style.transform='translate(0,0)';}
+ mobileStickBaseEl.addEventListener('pointerup',mobileReleaseStick);mobileStickBaseEl.addEventListener('pointercancel',mobileReleaseStick);
+ mobileLookPadEl.addEventListener('pointerdown',e=>{if(e.clientX<innerWidth*.42)return;e.preventDefault();mobileLookPointer=e.pointerId;mobileLastLook={x:e.clientX,y:e.clientY};mobileLookPadEl.setPointerCapture(e.pointerId);});
+ mobileLookPadEl.addEventListener('pointermove',e=>{if(e.pointerId!==mobileLookPointer||!mobileLastLook)return;e.preventDefault();const dx=e.clientX-mobileLastLook.x,dy=e.clientY-mobileLastLook.y;head.object3D.rotation.y-=dx*.006;head.object3D.rotation.x=clamp(head.object3D.rotation.x-dy*.006,-1.35,1.35);mobileLastLook={x:e.clientX,y:e.clientY};});
+ function mobileReleaseLook(e){if(e.pointerId===mobileLookPointer){mobileLookPointer=null;mobileLastLook=null;}}
+ mobileLookPadEl.addEventListener('pointerup',mobileReleaseLook);mobileLookPadEl.addEventListener('pointercancel',mobileReleaseLook);
+ const mobileJumpBtn=document.querySelector('#jumpBtn');mobileJumpBtn.addEventListener('pointerdown',e=>{e.preventDefault();mobileInput.jump=true;mobileJumpBtn.setPointerCapture(e.pointerId);});
+ const mobileReleaseJump=()=>mobileInput.jump=false;mobileJumpBtn.addEventListener('pointerup',mobileReleaseJump);mobileJumpBtn.addEventListener('pointercancel',mobileReleaseJump);mobileJumpBtn.addEventListener('lostpointercapture',mobileReleaseJump);
+ document.querySelector('#centerBtn').addEventListener('click',()=>{head.object3D.rotation.x=0;head.object3D.rotation.y=0;});
  document.addEventListener('pointerdown',()=>audio.start(),{once:true});document.querySelector('#vr').addEventListener('click',()=>{audio.start();scene.enterVR();});
  scene.addEventListener('enter-vr',()=>{audio.start();rig.components['gorilla-move'].velocity.set(0,0,0);});
  // Reduce GPU load on mobile Quest while keeping crisp edges.
