@@ -673,6 +673,136 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  AFRAME.registerComponent('arcade-runtime',{tick(){animateArcade();}});
  scene.setAttribute('arcade-runtime','');
 
+
+ // GRAND MOVIE THEATER — fixed, curated public-domain playlist only.
+ // No URL input, browser, iframe, or external-navigation controls exist.
+ const moviePlaylist=[
+  {title:'The Cabinet of Dr. Caligari',runtime:'51 min',url:'https://archive.org/download/DasKabinettdesDoktorCaligariTheCabinetofDrCaligari/The_Cabinet_of_Dr._Caligari.mp4'},
+  {title:'A Trip to the Moon',runtime:'14 min',url:'https://archive.org/download/LeVoyageDansLaLune1902/LeVoyageDansLaLune1902.mp4'},
+  {title:'Nosferatu',runtime:'94 min',url:'https://archive.org/download/Nosferatu_1922/Nosferatu_1922.mp4'},
+  {title:'Night of the Living Dead',runtime:'96 min',url:'https://archive.org/download/night_of_the_living_dead/night_of_the_living_dead_512kb.mp4'}
+ ];
+ const theaterRoot=new THREE.Group();theaterRoot.name='Curated Movie Theater';scene.object3D.add(theaterRoot);
+ const tMat=(color,metalness=.15,roughness=.55,emissive=0x000000,intensity=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:intensity});
+ const tBox=(w,h,d,material,pos)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.copy(pos);o.castShadow=true;o.receiveShadow=true;theaterRoot.add(o);return o;};
+ const tPlane=(w,h,material,pos,rot)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);o.position.copy(pos);o.rotation.set(rot.x||0,rot.y||0,rot.z||0);theaterRoot.add(o);return o;};
+ const tNeon=(color)=>tMat(color,.25,.28,color,1.6);
+ // Room is placed in the west upper-floor wing, facing the atrium entrance.
+ tBox(9.8,.18,14,tMat(0x171a2c,.2,.45),V(-13.5,4.02,0));
+ tBox(.2,3.5,14,tMat(0x111522),V(-18.35,5.75,0));
+ tBox(9.8,3.5,.2,tMat(0x111522),V(-13.5,5.75,-6.9));
+ tBox(9.8,3.5,.2,tMat(0x111522),V(-13.5,5.75,6.9));
+ tBox(.12,3.5,14,tMat(0x111522),V(-8.65,5.75,0));
+ // Deep red acoustic wall panels and gold trim.
+ for(let z=-5.5;z<=5.6;z+=2.2){
+  tBox(.08,2.5,1.45,tMat(0x54233a,.08,.8),V(-18.22,5.7,z));
+  tBox(.1,2.55,.055,tNeon(0xff345f),V(-18.12,5.7,z-.76));
+ }
+ tBox(.08,.09,12,tNeon(0xffbd5a),V(-18.1,7.25,0));
+ // Giant cinema screen; video is rendered as a WebGL video texture.
+ tBox(.18,3.35,6.3,tMat(0x080a12,.5,.22),V(-17.9,6.1,0));
+ const movieVideo=document.createElement('video');movieVideo.crossOrigin='anonymous';movieVideo.preload='metadata';movieVideo.playsInline=true;movieVideo.loop=false;movieVideo.muted=false;movieVideo.volume=.65;movieVideo.controls=false;
+ const movieTexture=new THREE.VideoTexture(movieVideo);movieTexture.colorSpace=THREE.SRGBColorSpace;movieTexture.minFilter=THREE.LinearFilter;movieTexture.magFilter=THREE.LinearFilter;
+ const movieScreen=tPlane(5.95,3.0,new THREE.MeshBasicMaterial({map:movieTexture,side:THREE.DoubleSide}),V(-17.78,6.12,0),{y:Math.PI/2});
+ const standbyCanvas=document.createElement('canvas');standbyCanvas.width=1024;standbyCanvas.height=512;const standbyCtx=standbyCanvas.getContext('2d');
+ function drawStandby(title='NOW SHOWING'){standbyCtx.fillStyle='#080b19';standbyCtx.fillRect(0,0,1024,512);standbyCtx.strokeStyle='#ffbd5a';standbyCtx.lineWidth=12;standbyCtx.strokeRect(18,18,988,476);standbyCtx.textAlign='center';standbyCtx.shadowColor='#ff315d';standbyCtx.shadowBlur=24;standbyCtx.fillStyle='#fff4e7';standbyCtx.font='bold 82px Arial';standbyCtx.fillText('GRAND CINEMA',512,190);standbyCtx.shadowBlur=10;standbyCtx.fillStyle='#ffbd5a';standbyCtx.font='bold 48px Arial';standbyCtx.fillText(title,512,300);standbyCtx.fillStyle='#a8dfff';standbyCtx.font='30px Arial';standbyCtx.fillText('Choose a poster at the kiosk',512,385);standbyCtx.shadowBlur=0;standbyCanvasTexture.needsUpdate=true;}
+ const standbyCanvasTexture=new THREE.CanvasTexture(standbyCanvas);drawStandby();
+ const standbyMaterial=new THREE.MeshBasicMaterial({map:standbyCanvasTexture,side:THREE.DoubleSide});
+ // Replace the screen's video map until a poster is selected.
+ movieScreen.material=standbyMaterial;
+ // Tiered seats, aisle lighting and a low stage lip.
+ for(let row=0;row<3;row++)for(let col=0;col<5;col++){
+  const z=-5.0+col*2.5,x=-11.1+row*1.35,y=4.5+row*.22;
+  tBox(.92,.38,.82,tMat(0x9d243e,.05,.82),V(x,y,z));
+  tBox(.92,.42,.16,tMat(0x5d1428,.05,.8),V(x-.36,y+.28,z));
+ }
+ for(let z=-5.8;z<=5.8;z+=1.45)tBox(.07,.07,.07,tNeon(0xffb34d),V(-10.2,4.18,z));
+ // Canvas poster artwork is generated locally; each poster is a physical slap target.
+ const posterTargets=[],movieButtonTargets=[];
+ const posterColors=['#ff345d','#42b9ef','#b18cff','#f0a94b'];
+ function makePosterTexture(movie,index){
+  const cv=document.createElement('canvas');cv.width=384;cv.height=560;const c=cv.getContext('2d');
+  const grad=c.createLinearGradient(0,0,384,560);grad.addColorStop(0,posterColors[index]);grad.addColorStop(1,'#090d20');c.fillStyle=grad;c.fillRect(0,0,384,560);
+  c.fillStyle='rgba(0,0,0,.28)';c.fillRect(18,18,348,524);c.strokeStyle='#ffe7a8';c.lineWidth=7;c.strokeRect(12,12,360,536);
+  c.textAlign='center';c.fillStyle='#fff8ec';c.font='bold 29px Arial';c.fillText('GRAND CINEMA',192,72);
+  c.fillStyle='#fff';c.font='bold 35px Arial';const words=movie.title.split(' ');let line='',y=290;
+  words.forEach(word=>{const test=line?line+' '+word:word;if(c.measureText(test).width>310){c.fillText(line,192,y);line=word;y+=45;}else line=test;});if(line)c.fillText(line,192,y);
+  c.fillStyle='#ffe7a8';c.font='24px Arial';c.fillText(movie.runtime,192,465);c.font='bold 22px Arial';c.fillText('SLAP TO PLAY',192,510);
+  return new THREE.CanvasTexture(cv);
+ }
+ const kioskX=-9.35;
+ tBox(.38,2.9,7.4,tMat(0x11182a,.4,.3),V(kioskX,5.55,0));
+ tBox(.08,2.7,7.25,tNeon(0x00eaff),V(kioskX+.22,5.55,0));
+ // Kiosk header plate.
+ tBox(.16,.65,7.2,tMat(0x080d1a,.35,.25),V(kioskX-.1,7.25,0));
+ const headerCv=document.createElement('canvas');headerCv.width=1024;headerCv.height=180;const hctx=headerCv.getContext('2d');hctx.fillStyle='#080d1a';hctx.fillRect(0,0,1024,180);hctx.shadowColor='#00eaff';hctx.shadowBlur=24;hctx.fillStyle='#eaffff';hctx.textAlign='center';hctx.font='bold 94px Arial';hctx.fillText('NOW SHOWING',512,120);
+ tPlane(6.9,.58,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(headerCv),transparent:true,side:THREE.DoubleSide}),V(kioskX-.2,7.25,0),{y:Math.PI/2});
+ moviePlaylist.forEach((movie,i)=>{
+  const z=-2.7+i*1.8,cvTex=makePosterTexture(movie,i);
+  const frame=tBox(.18,1.65,1.12,tNeon(posterColors[i].replace('#','0x')),V(kioskX-.1,5.75,z));
+  const face=tPlane(.025,1.48,new THREE.MeshBasicMaterial({map:cvTex,side:THREE.DoubleSide}),V(kioskX-.22,5.75,z),{y:Math.PI/2});
+  posterTargets.push({position:V(kioskX-.22,5.75,z),movie,index:i,frame,face,debounce:0});
+ });
+ // Physical theater control rail: Play/Pause, Restart, +30s, Volume +/- and Lights.
+ const theaterControls=[
+  {label:'PLAY / PAUSE',kind:'toggle',color:0x35d6a2},
+  {label:'RESTART',kind:'restart',color:0xffbd5a},
+  {label:'SKIP +30s',kind:'skip',color:0x52bfff},
+  {label:'VOLUME +',kind:'up',color:0x8ee66e},
+  {label:'VOLUME -',kind:'down',color:0xf08ac7},
+  {label:'DIM LIGHTS',kind:'lights',color:0x9c8cff}
+ ];
+ const controlTargets=[];
+ theaterControls.forEach((b,i)=>{
+  const z=-4.6+i*1.82;
+  const base=tBox(.34,.48,.82,tMat(0x101827,.4,.28),V(-9.55,4.85,z));
+  const cap=tBox(.18,.34,.65,tNeon(b.color),V(-9.32,4.9,z));
+  const labelCv=document.createElement('canvas');labelCv.width=512;labelCv.height=128;const lc=labelCv.getContext('2d');lc.fillStyle='#07101d';lc.fillRect(0,0,512,128);lc.fillStyle='#fff';lc.font='bold 42px Arial';lc.textAlign='center';lc.fillText(b.label,256,82);
+  tPlane(.72,.22,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(labelCv),side:THREE.DoubleSide}),V(-9.28,5.25,z),{y:Math.PI/2});
+  controlTargets.push({position:V(-9.32,4.9,z),kind:b.kind,debounce:0,cap});
+ });
+ // Theater lights are isolated from mall lighting and can be dimmed without blacking out the kiosk.
+ const theaterLights=[];
+ for(let z of [-4,0,4]){const light=new THREE.PointLight(0xffd8ad,1.15,8);light.position.set(-13.3,7.1,z);theaterRoot.add(light);theaterLights.push(light);}
+ let theaterDim=false,currentMovie=-1;
+ function loadCuratedMovie(index){
+  const movie=moviePlaylist[index];if(!movie)return;
+  currentMovie=index;movieScreen.material=new THREE.MeshBasicMaterial({map:movieTexture,side:THREE.DoubleSide});
+  movieVideo.pause();movieVideo.src=movie.url;movieVideo.load();
+  drawStandby('LOADING: '+movie.title);
+  const onReady=()=>{movieVideo.removeEventListener('canplay',onReady);movieVideo.play().then(()=>{movieScreen.material.map=movieTexture;movieScreen.material.needsUpdate=true;}).catch(()=>drawStandby('PRESS PLAY TO START'));};
+  movieVideo.addEventListener('canplay',onReady);movieVideo.addEventListener('error',()=>drawStandby('MOVIE SOURCE UNAVAILABLE'),{once:true});
+ }
+ function runTheaterControl(kind){
+  if(kind==='toggle'){if(!movieVideo.src){loadCuratedMovie(0);return;}if(movieVideo.paused)movieVideo.play().catch(()=>{});else movieVideo.pause();}
+  if(kind==='restart'&&movieVideo.src){movieVideo.currentTime=0;movieVideo.play().catch(()=>{});}
+  if(kind==='skip'&&movieVideo.src){movieVideo.currentTime=Math.min((movieVideo.duration||movieVideo.currentTime+30),movieVideo.currentTime+30);}
+  if(kind==='up')movieVideo.volume=Math.min(1,movieVideo.volume+.1);
+  if(kind==='down')movieVideo.volume=Math.max(0,movieVideo.volume-.1);
+  if(kind==='lights'){theaterDim=!theaterDim;theaterLights.forEach(l=>l.intensity=theaterDim?.12:1.15);}
+ }
+ let theaterTick=0;
+ function theaterRuntime(){
+  const dt=Math.min(.05,arcadeClock.getDelta()||.016);theaterTick+=dt;
+  const hands=handEntries();
+  posterTargets.forEach(p=>{
+   p.debounce=Math.max(0,p.debounce-dt);
+   if(p.debounce>0)return;
+   const hit=hands.find(h=>h.p.distanceTo(p.position)<.62&&h.velocity.length()>.9);
+   if(hit){p.debounce=.7;loadCuratedMovie(p.index);arcadeBeep('score');}
+  });
+  controlTargets.forEach(b=>{
+   b.debounce=Math.max(0,b.debounce-dt);
+   if(b.debounce>0)return;
+   const hit=hands.find(h=>h.p.distanceTo(b.position)<.58&&h.velocity.length()>.85);
+   if(hit){b.debounce=.55;runTheaterControl(b.kind);arcadeBeep('button');}
+  });
+ }
+ AFRAME.registerComponent('theater-runtime',{tick(){theaterRuntime();}});
+ scene.setAttribute('theater-runtime','');
+ // When a movie ends, restore the local standby artwork; never navigate away.
+ movieVideo.addEventListener('ended',()=>{movieScreen.material=standbyMaterial;drawStandby('SCREENING COMPLETE');});
+
  document.addEventListener('pointerdown',()=>audio.start(),{once:true});document.querySelector('#vr').addEventListener('click',()=>{audio.start();scene.enterVR();});
  scene.addEventListener('enter-vr',()=>{audio.start();rig.components['gorilla-move'].velocity.set(0,0,0);});
  // Reduce GPU load on mobile Quest while keeping crisp edges.
