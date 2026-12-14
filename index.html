@@ -391,8 +391,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  bBox(boutique,7.15,.08,.08,neonMat,storeCenter.x,3.12,storeCenter.z+3.36);
  // Neon sign and ceiling lights.
  bBox(boutique,3.6,.82,.09,darkMetal,storeCenter.x,3.02,storeCenter.z+3.27);
- const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=256;const sg=signCanvas.getContext('2d');sg.fillStyle='#101522';sg.fillRect(0,0,1024,256);sg.shadowColor='#ff5ac8';sg.shadowBlur=34;sg.font='bold 112px Arial';sg.textAlign='center';sg.fillStyle='#ffd6f1';sg.fillText('APE & THREAD',512,158);sg.shadowBlur=0;sg.strokeStyle='#ff65c9';sg.lineWidth=8;sg.strokeRect(12,12,1000,232);
- const signTex=new THREE.CanvasTexture(signCanvas);signTex.colorSpace=THREE.SRGBColorSpace;bMesh(boutique,new THREE.PlaneGeometry(3.45,.72),new THREE.MeshBasicMaterial({map:signTex,transparent:true}),V(storeCenter.x,3.02,storeCenter.z+3.21));
+ const boutiqueSignCanvas=document.createElement('canvas');boutiqueSignCanvas.width=1024;boutiqueSignCanvas.height=256;const sg=boutiqueSignCanvas.getContext('2d');sg.fillStyle='#101522';sg.fillRect(0,0,1024,256);sg.shadowColor='#ff5ac8';sg.shadowBlur=34;sg.font='bold 112px Arial';sg.textAlign='center';sg.fillStyle='#ffd6f1';sg.fillText('APE & THREAD',512,158);sg.shadowBlur=0;sg.strokeStyle='#ff65c9';sg.lineWidth=8;sg.strokeRect(12,12,1000,232);
+ const boutiqueSignTex=new THREE.CanvasTexture(boutiqueSignCanvas);boutiqueSignTex.colorSpace=THREE.SRGBColorSpace;bMesh(boutique,new THREE.PlaneGeometry(3.45,.72),new THREE.MeshBasicMaterial({map:boutiqueSignTex,transparent:true}),V(storeCenter.x,3.02,storeCenter.z+3.21));
  for(let x=-2;x<=2;x+=2)bMesh(boutique,new THREE.BoxGeometry(.9,.035,.16),shelfLight,V(storeCenter.x+x,3.28,storeCenter.z-.5));
  // Illuminated wall shelves and clothing rails.
  for(const side of [-1,1]){
@@ -527,9 +527,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  box(.055,.055,13,neon(0xff28c8),V(18.28,6.8,0));
  box(5.8,.72,.12,mat(0x101326,.35,.3),V(13.1,7.05,-6.73));
  // Canvas neon title.
- const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=256;const sg=signCanvas.getContext('2d');
+ const boutiqueSignCanvas=document.createElement('canvas');boutiqueSignCanvas.width=1024;boutiqueSignCanvas.height=256;const sg=boutiqueSignCanvas.getContext('2d');
  sg.fillStyle='#0b1024';sg.fillRect(0,0,1024,256);sg.shadowColor='#00eaff';sg.shadowBlur=28;sg.font='bold 112px Arial';sg.textAlign='center';sg.fillStyle='#e7ffff';sg.fillText('NEON ARCADE',512,160);
- const signTex=new THREE.CanvasTexture(signCanvas);mesh(new THREE.PlaneGeometry(5.6,.7),new THREE.MeshBasicMaterial({map:signTex,transparent:false}),V(13.1,7.05,-6.65),{y:0});
+ const boutiqueSignTex=new THREE.CanvasTexture(boutiqueSignCanvas);mesh(new THREE.PlaneGeometry(5.6,.7),new THREE.MeshBasicMaterial({map:boutiqueSignTex,transparent:false}),V(13.1,7.05,-6.65),{y:0});
  // Pixel-art arcade cabinet screens: every screen gets its own animated canvas.
  const cabinetScreens=[];
  function makePixelScreen(seed){
