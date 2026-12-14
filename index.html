@@ -189,7 +189,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  AFRAME.registerComponent('hand-push',{schema:{hand:{default:'left'}},init(){this.prev=null;this.wasTouch=false;},tick(t,ms){
   if(!scene.is('vr-mode'))return;const o=this.el.object3D;if(!o.visible)return;
   const p=V();o.getWorldPosition(p);if(!this.prev){this.prev=p.clone();return;}
-  const dt=Math.max(.008,Math.min(.04,ms/1000)),delta=p.clone().sub(this.prev),speed=delta.length()/dt;
+  const dt=Math.max(.008,Math.min(.04,ms/1000)),delta=p.clone().sub(this.prev),speed=delta.length()/dt;this.lastVelocity=delta.clone().multiplyScalar(1/dt);
   let touching=false;for(const b of colliders){if(hitSphere(p,.14,b)){touching=true;break;}}
   if(touching&&speed>.22){
    const impulse=delta.clone().multiplyScalar(-1);const n=impulse.length();if(n>.0001){impulse.multiplyScalar(Math.min(.24,n*.9)/n);const move=rig.components['gorilla-move'];if(move){move.velocity.addScaledVector(impulse,Math.min(18,.85/dt));move.velocity.clamp(V(-10,-10,-10),V(10,10,10));}
@@ -248,29 +248,26 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  }
  foodItem('pizza-box',[-11,1.78,15.35]);foodItem('burger',[-1,1.78,15.35]);foodItem('fries',[1,1.8,15.35]);foodItem('soda',[2,1.83,15.35]);foodItem('boba',[11,1.82,15.35]);foodItem('tray',[-7,.98,8.5]);foodItem('tray',[7,.98,8.5]);
  // Grip-based grab/drop/throw with lightweight gravity, bounce, and floor friction.
- const foodProps=[];
+ const foodProps=[],grabbedSources=new Set();
  AFRAME.registerComponent('food-grabbable',{init(){this.v=V();this.heldBy=null;this.prevHand=null;this.bounces=0;foodProps.push(this);},tick(t,ms){
   const dt=Math.min(.035,ms/1000);if(!dt)return;const gamepads=navigator.getGamepads?navigator.getGamepads():[];
   let session=scene.renderer&&scene.renderer.xr&&scene.renderer.xr.getSession(),sources=session?[...session.inputSources]:[];
   if(this.heldBy){
    const hand=this.heldBy.el,wp=V();hand.object3D.getWorldPosition(wp);const target=wp.clone().add(V(0,-.13,-.28));this.el.object3D.position.copy(target);this.el.object3D.quaternion.copy(hand.object3D.getWorldQuaternion(new THREE.Quaternion()));
    const src=this.heldBy.source;const grip=src&&src.gamepad&&src.gamepad.buttons[1]&&src.gamepad.buttons[1].pressed;
-   if(!grip){this.v.copy(this.heldBy.velocity).multiplyScalar(1.35);this.heldBy=null;audio.slap();}
+   if(!grip){this.v.copy(this.heldBy.velocity).multiplyScalar(1.35);grabbedSources.delete(src);this.heldBy=null;audio.slap();}
    return;
   }
   // Detect rising grip edge for either controller.
-  for(const source of sources){if(!source.gamepad||!source.handedness)continue;const grip=source.gamepad.buttons[1]&&source.gamepad.buttons[1].pressed;if(!grip)continue;
+  for(const source of sources){if(!source.gamepad||!source.handedness)continue;const grip=source.gamepad.buttons[1]&&source.gamepad.buttons[1].pressed;if(!grip||grabbedSources.has(source))continue;
    const selector=source.handedness==='left'?'#leftController':'#rightController',hand=document.querySelector(selector);if(!hand||!hand.object3D.visible)continue;
-   const hp=V();hand.object3D.getWorldPosition(hp);const op=this.el.object3D.position;if(hp.distanceTo(op)<.48){this.heldBy={el:hand,source,velocity:hand.components['hand-push']&&hand.components['hand-push'].lastVelocity?hand.components['hand-push'].lastVelocity.clone():V()};return;}
+   const hp=V();hand.object3D.getWorldPosition(hp);const op=this.el.object3D.position;if(hp.distanceTo(op)<.48){this.heldBy={el:hand,source,velocity:hand.components['hand-push']&&hand.components['hand-push'].lastVelocity?hand.components['hand-push'].lastVelocity.clone():V()};grabbedSources.add(source);return;}
   }
   this.v.y-=9.8*dt;this.el.object3D.position.addScaledVector(this.v,dt);
   const p=this.el.object3D.position;if(p.y<.13){p.y=.13;if(this.v.y<-.7){this.v.y*=-.34;this.v.x*=.72;this.v.z*=.72;this.bounces++;}else this.v.y=0;this.v.x*=.88;this.v.z*=.88;}
   this.v.x*=.995;this.v.z*=.995;
  }});
- // Keep a short controller velocity sample for thrown objects.
- const oldHandPush=AFRAME.components['hand-push'].Component.prototype.tick;
- AFRAME.components['hand-push'].Component.prototype.tick=function(t,ms){const before=this.prev&&this.prev.clone();oldHandPush.call(this,t,ms);if(before&&this.prev)this.lastVelocity=this.prev.clone().sub(before).multiplyScalar(1000/Math.max(1,ms));};
-\n // Web Audio: generated ambience and short slap echo. No audio files.
+ // Web Audio: generated ambience and short slap echo. No audio files.
  const audio={ctx:null,master:null,started:false,start(){if(this.started)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;this.ctx=new C();this.master=this.ctx.createGain();this.master.gain.value=.12;this.master.connect(this.ctx.destination);const osc=this.ctx.createOscillator(),gain=this.ctx.createGain(),filter=this.ctx.createBiquadFilter();osc.type='sine';osc.frequency.value=58;filter.type='lowpass';filter.frequency.value=120;gain.gain.value=.08;osc.connect(filter);filter.connect(gain);gain.connect(this.master);osc.start();this.started=true;},slap(){if(!this.ctx)this.start();if(!this.ctx)return;const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain(),d=this.ctx.createDelay(.4),fb=this.ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(55,t+.12);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);d.delayTime.value=.13;fb.gain.value=.2;o.connect(g);g.connect(this.master);g.connect(d);d.connect(fb);fb.connect(d);d.connect(this.master);o.start(t);o.stop(t+.24);}};
  document.addEventListener('pointerdown',()=>audio.start(),{once:true});document.querySelector('#vr').addEventListener('click',()=>{audio.start();scene.enterVR();});
  scene.addEventListener('enter-vr',()=>{audio.start();rig.components['gorilla-move'].velocity.set(0,0,0);});
