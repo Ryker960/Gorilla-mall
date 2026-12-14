@@ -34,7 +34,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
 <a-box position="0 -.3 0" width="38" height=".6" depth="38" material="src:#marbleCanvas;repeat:8 8;roughness:.22;metalness:.08" data-solid></a-box>
 <a-box position="0 0 -19" width="38" height="8" depth=".5" color="#dce8ed" data-solid></a-box>
 <a-box position="-19 0 0" width=".5" height="8" depth="38" color="#dce8ed" data-solid></a-box>
-<a-box position="19 0 0" width=".5" height="8" depth="38" color="#dce8ed" data-solid></a-box>
+<a-box position="19 0 -10.5" width=".5" height="8" depth="17" color="#dce8ed" data-solid></a-box><a-box position="19 0 10.5" width=".5" height="8" depth="17" color="#dce8ed" data-solid></a-box>
 <a-box position="0 0 19" width="38" height="8" depth=".5" color="#dce8ed" data-solid></a-box>
 <!-- open central void; upper floor is four balcony wings -->
 <a-box position="0 3.8 -13.5" width="34" height=".35" depth="11" material="src:#marbleCanvas;repeat:5 2;roughness:.24" data-solid></a-box>
@@ -822,8 +822,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   tBox(10,3.6,.18,wallMat,V(cx,wallY,cz-4.5));
   tBox(10,3.6,.18,wallMat,V(cx,wallY,cz+4.5));
   // Back screen wall and giant screen.
-  tBox(.2,3.6,9,wallMat,V(cx-5,wallY,cz));
-  tBox(.12,3.1,6.3,tMat(0x080a12,.45,.2),V(cx-4.82,6.05,cz));
+  tBox(.2,3.6,3.15,wallMat,V(cx-5,wallY,cz-2.925));
+  tBox(.2,3.6,3.15,wallMat,V(cx-5,wallY,cz+2.925));
+  tBox(.12,3.1,6.3,tMat(0x080a12,.45,.2),V(cx+4.82,6.05,cz));
   const sc=document.createElement('canvas');sc.width=1024;sc.height=512;const q=sc.getContext('2d');
   q.fillStyle='#080b18';q.fillRect(0,0,1024,512);q.strokeStyle=film.color;q.lineWidth=14;q.strokeRect(18,18,988,476);
   q.textAlign='center';q.fillStyle='#fff';q.font='bold 66px Arial';q.fillText(film.title,512,205);
@@ -832,15 +833,15 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   tPlane(5.9,2.95,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),side:THREE.DoubleSide}),V(cx-4.68,6.08,cz),{y:Math.PI/2});
   // Tiered seats all face the screen.
   for(let row=0;row<3;row++)for(let col=0;col<3;col++){
-   const x=cx+1.25+row*1.05,z=cz-3+col*3;
+   const x=cx-3.55+row*1.05,z=cz-3+col*3;
    tBox(.82,.42,.95,tMat(0x922642,.05,.82),V(x,4.48+row*.2,z));
-   tBox(.82,.5,.16,tMat(0x54172a,.05,.82),V(x+.34,4.78+row*.2,z));
+   tBox(.82,.5,.16,tMat(0x54172a,.05,.82),V(x-.34,4.78+row*.2,z));
   }
   // Glowing individual-room marquee and poster kiosk at the entrance.
   const sign=document.createElement('canvas');sign.width=1024;sign.height=190;const g=sign.getContext('2d');
   g.fillStyle='#080d1a';g.fillRect(0,0,1024,190);g.shadowColor=film.color;g.shadowBlur=26;g.fillStyle='#fff';g.textAlign='center';g.font='bold 72px Arial';g.fillText(film.title,512,112);
-  tBox(.12,.8,7.8,tMat(0x080d1a,.35,.25),V(cx+.1,7.05,cz));
-  tPlane(7.45,.65,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sign),side:THREE.DoubleSide}),V(cx+.02,7.05,cz),{y:Math.PI/2});
+  tBox(.12,.8,7.8,tMat(0x080d1a,.35,.25),V(cx-4.7,7.05,cz));
+  tPlane(7.45,.65,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sign),side:THREE.DoubleSide}),V(cx-4.82,7.05,cz),{y:Math.PI/2});
   const poster=document.createElement('canvas');poster.width=384;poster.height=560;const p=poster.getContext('2d');
   const grad=p.createLinearGradient(0,0,384,560);grad.addColorStop(0,film.color);grad.addColorStop(1,'#090d20');p.fillStyle=grad;p.fillRect(0,0,384,560);
   p.strokeStyle='#fff0c7';p.lineWidth=9;p.strokeRect(14,14,356,532);p.textAlign='center';p.fillStyle='#fff';p.font='bold 26px Arial';p.fillText('GRAND CINEMA',192,78);
@@ -848,18 +849,18 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   words.forEach(w=>{const test=line?line+' '+w:w;if(p.measureText(test).width>320){p.fillText(line,192,yy);line=w;yy+=48;}else line=test;});if(line)p.fillText(line,192,yy);
   p.fillStyle='#fff0c7';p.font='25px Arial';p.fillText(film.runtime,192,455);p.font='bold 23px Arial';p.fillText('ROOM '+(index+2),192,510);
   const posterTex=new THREE.CanvasTexture(poster);
-  tBox(.28,1.8,1.35,tNeon(parseInt(film.color.slice(1),16)),V(cx+.1,5.45,cz-3.15));
-  tPlane(1.12,1.62,new THREE.MeshBasicMaterial({map:posterTex,side:THREE.DoubleSide}),V(cx-.08,5.45,cz-3.15),{y:Math.PI/2});
+  tBox(.28,1.8,1.35,tNeon(parseInt(film.color.slice(1),16)),V(cx-4.45,5.45,cz-3.15));
+  tPlane(1.12,1.62,new THREE.MeshBasicMaterial({map:posterTex,side:THREE.DoubleSide}),V(cx-4.62,5.45,cz-3.15),{y:Math.PI/2});
   const glow=new THREE.PointLight(parseInt(film.color.slice(1),16),.8,5);glow.position.set(cx-.3,6.8,cz);theaterRoot.add(glow);
  }
  const cinemaRoomSpots=[
-  [27,-11],[27,0],[27,11],[39,-11],[39,0]
+  [27,-22],[27,-11],[27,0],[27,11],[27,22]
  ];
  extraCinemaFilms.forEach((film,i)=>makeCinemaRoom(film,i,cinemaRoomSpots[i][0],cinemaRoomSpots[i][1]));
  // A lit upper-level concourse joins the existing Lilo & Stitch cinema to the five new rooms.
- tBox(10,.18,4,tMat(0x252b3a,.15,.6),V(21.5,4.02,0));
- tBox(.12,.12,4,tNeon(0x00dfff),V(21.5,4.18,-1.9));
- tBox(.12,.12,4,tNeon(0x00dfff),V(21.5,4.18,1.9));
+ tBox(5.4,.18,54,tMat(0x252b3a,.15,.6),V(21.6,4.02,0));
+ tBox(.12,.12,54,tNeon(0x00dfff),V(19.1,4.18,0));
+ tBox(.12,.12,54,tNeon(0x00dfff),V(24.1,4.18,0));
 
 
  document.addEventListener('pointerdown',()=>audio.start(),{once:true});document.querySelector('#vr').addEventListener('click',()=>{audio.start();scene.enterVR();});
