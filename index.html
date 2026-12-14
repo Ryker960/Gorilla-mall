@@ -677,9 +677,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  // GRAND MOVIE THEATER — fixed, curated public-domain playlist only.
  // No URL input, browser, iframe, or external-navigation controls exist.
  const moviePlaylist=[
-  {title:'The Cabinet of Dr. Caligari',runtime:'51 min',url:'https://archive.org/download/DasKabinettdesDoktorCaligariTheCabinetofDrCaligari/The_Cabinet_of_Dr._Caligari.mp4'},
-  {title:'A Trip to the Moon',runtime:'14 min',url:'https://archive.org/download/LeVoyageDansLaLune1902/LeVoyageDansLaLune1902.mp4'},
-  {title:'Nosferatu',runtime:'94 min',url:'https://archive.org/download/Nosferatu_1922/Nosferatu_1922.mp4'},
+  {title:'The Cabinet of Dr. Caligari',runtime:'51 min',url:'https://ia902701.us.archive.org/8/items/DasKabinettdesDoktorCaligariTheCabinetofDrCaligari/The_Cabinet_of_Dr._Caligari_512kb.mp4'},
+  {title:'A Trip to the Moon',runtime:'14 min',url:'https://archive.org/download/le-voyage-dans-la-lune-a-trip-to-the-moon-1902/Le%20voyage%20dans%20la%20Lune%20-%20A%20Trip%20to%20the%20Moon%20(1902).mp4'},
+  {title:'Nosferatu',runtime:'94 min',url:'https://archive.org/download/Nosferatu_1922/Nosferatu_1922_512kb.mp4'},
   {title:'Night of the Living Dead',runtime:'96 min',url:'https://archive.org/download/night_of_the_living_dead/night_of_the_living_dead_512kb.mp4'}
  ];
  const theaterRoot=new THREE.Group();theaterRoot.name='Curated Movie Theater';scene.object3D.add(theaterRoot);
@@ -739,8 +739,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  tPlane(6.9,.58,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(headerCv),transparent:true,side:THREE.DoubleSide}),V(kioskX-.2,7.25,0),{y:Math.PI/2});
  moviePlaylist.forEach((movie,i)=>{
   const z=-2.7+i*1.8,cvTex=makePosterTexture(movie,i);
-  const frame=tBox(.18,1.65,1.12,tNeon(posterColors[i].replace('#','0x')),V(kioskX-.1,5.75,z));
-  const face=tPlane(.025,1.48,new THREE.MeshBasicMaterial({map:cvTex,side:THREE.DoubleSide}),V(kioskX-.22,5.75,z),{y:Math.PI/2});
+  const frame=tBox(.18,1.65,1.12,tNeon(parseInt(posterColors[i].slice(1),16)),V(kioskX-.1,5.75,z));
+  const face=tPlane(.98,1.48,new THREE.MeshBasicMaterial({map:cvTex,side:THREE.DoubleSide}),V(kioskX-.22,5.75,z),{y:Math.PI/2});
   posterTargets.push({position:V(kioskX-.22,5.75,z),movie,index:i,frame,face,debounce:0});
  });
  // Physical theater control rail: Play/Pause, Restart, +30s, Volume +/- and Lights.
