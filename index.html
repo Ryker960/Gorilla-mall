@@ -327,6 +327,44 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   p.copy(next);
  }});
 
+
+ // PROCEDURAL LEGLESS GORILLA AVATAR + LIVE FULL-LENGTH MIRROR.
+ const furCanvas=document.createElement('canvas');furCanvas.width=512;furCanvas.height=512;const fg=furCanvas.getContext('2d');
+ const fgrad=fg.createLinearGradient(0,0,512,512);fgrad.addColorStop(0,'#70513f');fgrad.addColorStop(.5,'#49372f');fgrad.addColorStop(1,'#241f20');fg.fillStyle=fgrad;fg.fillRect(0,0,512,512);
+ for(let i=0;i<26000;i++){const x=Math.random()*512,y=Math.random()*512;fg.strokeStyle=Math.random()>.5?'rgba(235,199,157,.20)':'rgba(8,8,12,.24)';fg.lineWidth=.5+Math.random()*1.7;fg.beginPath();fg.moveTo(x,y);fg.lineTo(x+(Math.random()-.5)*5,y-2-Math.random()*9);fg.stroke();}
+ const furTex=new THREE.CanvasTexture(furCanvas);furTex.wrapS=furTex.wrapT=THREE.RepeatWrapping;furTex.colorSpace=THREE.SRGBColorSpace;
+ const furMat=new THREE.MeshStandardMaterial({map:furTex,roughness:.96}),darkMat=new THREE.MeshStandardMaterial({color:0x30272a,roughness:.9}),faceMat=new THREE.MeshStandardMaterial({color:0x554044,roughness:.8}),muzzleMat=new THREE.MeshStandardMaterial({color:0x241d22,roughness:.72}),eyeMat=new THREE.MeshStandardMaterial({color:0xf7f1df,roughness:.25}),irisMat=new THREE.MeshStandardMaterial({color:0x6b9b9c}),pupilMat=new THREE.MeshStandardMaterial({color:0x101216});
+ const avatarRoot=new THREE.Group();avatarRoot.name='Local legless gorilla avatar';scene.object3D.add(avatarRoot);
+ const avatarArms=[];
+ function avMesh(parent,geo,mat,pos,scale){const m=new THREE.Mesh(geo,mat);m.position.set(...pos);if(scale)m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+ // Broad chest, shoulder masses and head; intentionally no legs.
+ avMesh(avatarRoot,new THREE.SphereGeometry(1,32,24),furMat,[0,0,0],[.57,.66,.34]);
+ avMesh(avatarRoot,new THREE.SphereGeometry(1,24,18),furMat,[-.43,.23,0],[.28,.31,.31]);avMesh(avatarRoot,new THREE.SphereGeometry(1,24,18),furMat,[.43,.23,0],[.28,.31,.31]);
+ const avatarHead=new THREE.Group();avatarHead.position.set(0,.78,-.015);avatarRoot.add(avatarHead);
+ avMesh(avatarHead,new THREE.SphereGeometry(.34,28,22),furMat,[0,0,0],[1,1.05,.94]);
+ avMesh(avatarHead,new THREE.SphereGeometry(.235,24,18),faceMat,[0,-.095,-.255],[1.12,.72,.48]);
+ avMesh(avatarHead,new THREE.SphereGeometry(.16,20,16),muzzleMat,[0,-.19,-.36],[1.1,.55,.38]);
+ avMesh(avatarHead,new THREE.SphereGeometry(.055,16,12),muzzleMat,[0,-.08,-.435],[1.2,.72,.7]);
+ for(const side of [-1,1]){avMesh(avatarHead,new THREE.SphereGeometry(.075,18,14),eyeMat,[side*.135,.055,-.27],[1,.9,.62]);avMesh(avatarHead,new THREE.SphereGeometry(.038,16,12),irisMat,[side*.135,.05,-.319],[1,1,.65]);avMesh(avatarHead,new THREE.SphereGeometry(.019,12,10),pupilMat,[side*.135,.05,-.343],[1,1,.6]);const brow=avMesh(avatarHead,new THREE.SphereGeometry(.105,16,12),darkMat,[side*.14,.16,-.25],[1.1,.36,.65]);brow.rotation.z=side*.18;}
+ const handMat=new THREE.MeshStandardMaterial({color:0x49372f,roughness:.9});
+ function addArm(side){const upper=avMesh(avatarRoot,new THREE.CylinderGeometry(.16,.205,1,18),furMat,[0,0,0]),fore=avMesh(avatarRoot,new THREE.CylinderGeometry(.125,.16,1,18),furMat,[0,0,0]),elbow=avMesh(avatarRoot,new THREE.SphereGeometry(.17,18,14),furMat,[0,0,0]),wrist=avMesh(avatarRoot,new THREE.SphereGeometry(.15,18,14),furMat,[0,0,0]),palm=new THREE.Group();avatarRoot.add(palm);avMesh(palm,new THREE.SphereGeometry(.19,20,16),handMat,[0,0,0],[.9,.78,.48]);for(let f=0;f<4;f++){const finger=avMesh(palm,new THREE.CapsuleGeometry(.045,.19,4,8),handMat,[(f-1.5)*.085,-.13,-.015]);finger.rotation.z=(f-1.5)*-.12;}avMesh(palm,new THREE.CapsuleGeometry(.05,.14,4,8),handMat,[side*.19,-.025,-.015]).rotation.z=side*.8;avatarArms.push({side,upper,fore,elbow,wrist,palm});}
+ addArm(-1);addArm(1);
+ function placeBone(mesh,a,b){const d=b.clone().sub(a),len=d.length();mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());mesh.scale.y=Math.max(.01,len);}
+ const mirrorZ=-16.55,mirrorGroup=new THREE.Group();mirrorGroup.position.set(-12.25,0,mirrorZ);scene.object3D.add(mirrorGroup);
+ const frameMat=new THREE.MeshStandardMaterial({color:0x263744,metalness:.82,roughness:.22}),mirrorMat=new THREE.MeshStandardMaterial({color:0x9bb5c2,metalness:.88,roughness:.12,emissive:0x182c39,emissiveIntensity:.18});
+ function mirrorBox(w,h,d,x,y,z,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;mirrorGroup.add(m);}
+ mirrorBox(3.12,4.55,.18,0,2.28,0,frameMat);mirrorBox(2.84,4.25,.035,0,2.3,.105,mirrorMat);mirrorBox(2.9,.045,.05,0,4.45,.14,new THREE.MeshStandardMaterial({color:0x9deeff,emissive:0x267e98,emissiveIntensity:.65}));
+ // Mirrored duplicate uses the exact procedural mesh and is posed from the live avatar.
+ const reflection=avatarRoot.clone(true);reflection.name='Live full-length mirror reflection';reflection.scale.z=-1;mirrorGroup.add(reflection);reflection.traverse(o=>{if(o.isMesh)o.visible=true;});
+ avatarHead.visible=false;
+ const hw=V(),look=V(),lp=V(),rp=V(),quat=new THREE.Quaternion();
+ function updateAvatar(){head.object3D.getWorldPosition(hw);head.object3D.getWorldDirection(look);const yaw=Math.atan2(-look.x,-look.z);avatarRoot.position.set(hw.x,hw.y-.92,hw.z);avatarRoot.rotation.set(0,yaw,0);const inv=avatarRoot.quaternion.clone().invert();document.querySelector('#leftController').object3D.getWorldPosition(lp);document.querySelector('#rightController').object3D.getWorldPosition(rp);
+  [lp,rp].forEach((world,i)=>{const a=avatarArms[i],side=a.side,shoulder=V(side*.43,.28,0),wrist=world.clone().sub(avatarRoot.position).applyQuaternion(inv),elbow=shoulder.clone().add(wrist).multiplyScalar(.5).add(V(side*.22,-.16,.07));placeBone(a.upper,shoulder,elbow);placeBone(a.fore,elbow,wrist);a.elbow.position.copy(elbow);a.wrist.position.copy(wrist);a.palm.position.copy(wrist);const controller=document.querySelector(i===0?'#leftController':'#rightController');a.palm.quaternion.copy(controller.object3D.getWorldQuaternion(quat)).premultiply(inv);});
+  reflection.position.set(avatarRoot.position.x,avatarRoot.position.y,2*mirrorZ-avatarRoot.position.z);reflection.rotation.set(0,-yaw,0);
+ }
+ AFRAME.registerComponent('avatar-follow',{tick(){updateAvatar();}});scene.setAttribute('avatar-follow','');
+ const mirrorLabel=document.createElement('a-text');mirrorLabel.setAttribute('value','FULL-LENGTH MIRROR');mirrorLabel.setAttribute('position','-12.25 4.72 -16.35');mirrorLabel.setAttribute('align','center');mirrorLabel.setAttribute('color','#d9f8ff');mirrorLabel.setAttribute('width','4');scene.appendChild(mirrorLabel);
+
  // Canvas-generated high-resolution menu boards for each restaurant.
  function makeMenu(x,title,accent,items){
   const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const g=cv.getContext('2d');
