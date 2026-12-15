@@ -931,8 +931,10 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   return new THREE.CanvasTexture(cv);
  }
  const kioskX=-9.35;
- tBox(.38,2.9,7.4,tMat(0x11182a,.4,.3),V(kioskX,5.55,0));
- tBox(.08,2.7,7.25,tNeon(0x00eaff),V(kioskX+.22,5.55,0));
+ tBox(.38,2.9,.62,tMat(0x11182a,.4,.3),V(kioskX,5.55,-3.25));
+ tBox(.38,2.9,.62,tMat(0x11182a,.4,.3),V(kioskX,5.55,3.25));
+ tBox(.08,2.7,.52,tNeon(0x00eaff),V(kioskX+.22,5.55,-3.25));
+ tBox(.08,2.7,.52,tNeon(0x00eaff),V(kioskX+.22,5.55,3.25));
  // Kiosk header plate.
  tBox(.16,.65,7.2,tMat(0x080d1a,.35,.25),V(kioskX-.1,7.25,0));
  const headerCv=document.createElement('canvas');headerCv.width=512;headerCv.height=90;const hctx=headerCv.getContext('2d');hctx.scale(2,2);hctx.fillStyle='#080d1a';hctx.fillRect(0,0,1024,180);hctx.shadowColor='#00eaff';hctx.shadowBlur=24;hctx.fillStyle='#eaffff';hctx.textAlign='center';hctx.font='bold 94px Arial';hctx.fillText('NOW SHOWING',512,120);
