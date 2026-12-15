@@ -1122,35 +1122,43 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  function updateStick(x,y){const r=mobileStickBaseEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=x-cx,dy=y-cy;const max=48,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max;}mobileInput.x=dx/max;mobileInput.z=dy/max;mobileStickKnobEl.style.transform='translate('+dx+'px,'+dy+'px)';}
  function resetStick(){stickPointer=null;mobileInput.x=0;mobileInput.z=0;mobileStickKnobEl.style.transform='translate(0,0)';}
 
- // Robust Android joystick input: track the drag on document so it keeps working
- // even if the browser moves the pointer outside the joystick element.
+ // Direct joystick listeners: bind to the joystick itself instead of relying on
+ // document hit-testing (which can fail on some Android browsers).
  let activeStickPointer=null,activeStickTouch=null;
- function stickStart(x,y,id){activeStickPointer=id;updateStick(x,y);}
- function stickMove(x,y){updateStick(x,y);}
- function stickStop(){activeStickPointer=null;activeStickTouch=null;resetStick();}
- document.addEventListener('pointerdown',e=>{
-  if(scene.is('vr-mode')||!e.target.closest('#stickBase'))return;
-  e.preventDefault();stickStart(e.clientX,e.clientY,e.pointerId);
+ mobileStickBaseEl.style.pointerEvents='auto';
+ mobileStickBaseEl.style.touchAction='none';
+ mobileStickBaseEl.addEventListener('pointerdown',e=>{
+  if(scene.is('vr-mode'))return;
+  e.preventDefault();activeStickPointer=e.pointerId;
+  try{mobileStickBaseEl.setPointerCapture(e.pointerId);}catch(_){}
+  updateStick(e.clientX,e.clientY);
  },{passive:false});
- document.addEventListener('pointermove',e=>{
-  if(activeStickPointer===e.pointerId){e.preventDefault();stickMove(e.clientX,e.clientY);}
+ mobileStickBaseEl.addEventListener('pointermove',e=>{
+  if(activeStickPointer!==e.pointerId)return;
+  e.preventDefault();updateStick(e.clientX,e.clientY);
  },{passive:false});
- document.addEventListener('pointerup',e=>{if(activeStickPointer===e.pointerId)stickStop();});
- document.addEventListener('pointercancel',e=>{if(activeStickPointer===e.pointerId)stickStop();});
- // Native touch fallback for Android browsers with inconsistent pointer capture.
- document.addEventListener('touchstart',e=>{
+ function endStickPointer(e){if(activeStickPointer===e.pointerId){activeStickPointer=null;resetStick();}}
+ mobileStickBaseEl.addEventListener('pointerup',endStickPointer);
+ mobileStickBaseEl.addEventListener('pointercancel',endStickPointer);
+ mobileStickBaseEl.addEventListener('lostpointercapture',()=>{if(activeStickPointer!==null){activeStickPointer=null;resetStick();}});
+ // Touch fallback for Android versions that do not dispatch PointerEvents.
+ mobileStickBaseEl.addEventListener('touchstart',e=>{
   if(scene.is('vr-mode')||activeStickTouch!==null)return;
-  const t=[...e.changedTouches].find(t=>{const r=mobileStickBaseEl.getBoundingClientRect();return t.clientX>=r.left&&t.clientX<=r.right&&t.clientY>=r.top&&t.clientY<=r.bottom;});
-  if(t){e.preventDefault();activeStickTouch=t.identifier;stickMove(t.clientX,t.clientY);}
- },{passive:false,capture:true});
- document.addEventListener('touchmove',e=>{
+  const t=e.changedTouches[0];if(!t)return;
+  e.preventDefault();activeStickTouch=t.identifier;updateStick(t.clientX,t.clientY);
+ },{passive:false});
+ mobileStickBaseEl.addEventListener('touchmove',e=>{
   if(activeStickTouch===null)return;
   const t=[...e.changedTouches].find(t=>t.identifier===activeStickTouch);
-  if(t){e.preventDefault();stickMove(t.clientX,t.clientY);}
- },{passive:false,capture:true});
- const finishTouch=e=>{if(activeStickTouch!==null&&[...e.changedTouches].some(t=>t.identifier===activeStickTouch))stickStop();};
- document.addEventListener('touchend',finishTouch,{passive:false,capture:true});
- document.addEventListener('touchcancel',finishTouch,{passive:false,capture:true});
+  if(t){e.preventDefault();updateStick(t.clientX,t.clientY);}
+ },{passive:false});
+ const finishStickTouch=e=>{
+  if(activeStickTouch!==null&&[...e.changedTouches].some(t=>t.identifier===activeStickTouch)){
+   activeStickTouch=null;resetStick();
+  }
+ };
+ mobileStickBaseEl.addEventListener('touchend',finishStickTouch,{passive:false});
+ mobileStickBaseEl.addEventListener('touchcancel',finishStickTouch,{passive:false});
 
  mobileLookPadEl.addEventListener('pointerdown',e=>{if(scene.is('vr-mode')||e.clientX<innerWidth*.42)return;e.preventDefault();lookPointer=e.pointerId;lastLook={x:e.clientX,y:e.clientY};lookLastTime=performance.now();mobileLookPadEl.setPointerCapture(e.pointerId);});
  mobileLookPadEl.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer||!lastLook)return;e.preventDefault();const dx=e.clientX-lastLook.x,dy=e.clientY-lastLook.y;rig.object3D.rotation.y-=dx*.0052;head.object3D.rotation.x=clamp(head.object3D.rotation.x-dy*.0048,-80*Math.PI/180,80*Math.PI/180);lastLook={x:e.clientX,y:e.clientY};lookLastTime=performance.now();});
