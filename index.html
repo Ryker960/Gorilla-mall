@@ -501,7 +501,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
 
  // Canvas-generated high-resolution menu boards for each restaurant.
  function makeMenu(x,title,accent,items){
-  const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const g=cv.getContext('2d');
+  const cv=document.createElement('canvas');cv.width=512;cv.height=256;const g=cv.getContext('2d');g.scale(2,2);
   const grad=g.createLinearGradient(0,0,1024,512);grad.addColorStop(0,'#121923');grad.addColorStop(1,'#263543');g.fillStyle=grad;g.fillRect(0,0,1024,512);
   g.strokeStyle=accent;g.lineWidth=12;g.strokeRect(12,12,1000,488);g.fillStyle=accent;g.font='bold 64px Arial';g.fillText(title,42,92);
   g.font='bold 36px Arial';items.forEach((s,i)=>{g.fillStyle='#fff5e7';g.fillText(s,48,178+i*76);g.fillStyle=accent;g.fillText(['$8.99','$6.50','$4.25'][i%3],820,178+i*76);});
@@ -572,7 +572,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  box(.055,.055,13,neon(0xff28c8),V(18.28,6.8,0));
  box(5.8,.72,.12,mat(0x101326,.35,.3),V(13.1,7.05,-6.73));
  // Canvas neon title.
- const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=256;const sg=signCanvas.getContext('2d');
+ const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;const sg=signCanvas.getContext('2d');sg.scale(2,2);
  sg.fillStyle='#0b1024';sg.fillRect(0,0,1024,256);sg.shadowColor='#00eaff';sg.shadowBlur=28;sg.font='bold 112px Arial';sg.textAlign='center';sg.fillStyle='#e7ffff';sg.fillText('NEON ARCADE',512,160);
  const signTex=new THREE.CanvasTexture(signCanvas);mesh(new THREE.PlaneGeometry(5.6,.7),new THREE.MeshBasicMaterial({map:signTex,transparent:false}),V(13.1,7.05,-6.65),{y:0});
  // Pixel-art arcade cabinet screens: every screen gets its own animated canvas.
@@ -745,7 +745,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  const movieVideo=document.createElement('video');movieVideo.crossOrigin='anonymous';movieVideo.preload='metadata';movieVideo.playsInline=true;movieVideo.loop=false;movieVideo.muted=false;movieVideo.volume=.65;movieVideo.controls=false;
  const movieTexture=new THREE.VideoTexture(movieVideo);movieTexture.colorSpace=THREE.SRGBColorSpace;movieTexture.minFilter=THREE.LinearFilter;movieTexture.magFilter=THREE.LinearFilter;
  const movieScreen=tPlane(5.95,3.0,new THREE.MeshBasicMaterial({map:movieTexture,side:THREE.DoubleSide}),V(-17.78,6.12,0),{y:Math.PI/2});
- const standbyCanvas=document.createElement('canvas');standbyCanvas.width=1024;standbyCanvas.height=512;const standbyCtx=standbyCanvas.getContext('2d');
+ const standbyCanvas=document.createElement('canvas');standbyCanvas.width=512;standbyCanvas.height=256;const standbyCtx=standbyCanvas.getContext('2d');standbyCtx.scale(2,2);
  function drawStandby(title='NOW SHOWING'){standbyCtx.fillStyle='#080b19';standbyCtx.fillRect(0,0,1024,512);standbyCtx.strokeStyle='#ffbd5a';standbyCtx.lineWidth=12;standbyCtx.strokeRect(18,18,988,476);standbyCtx.textAlign='center';standbyCtx.shadowColor='#ff315d';standbyCtx.shadowBlur=24;standbyCtx.fillStyle='#fff4e7';standbyCtx.font='bold 82px Arial';standbyCtx.fillText('GRAND CINEMA',512,190);standbyCtx.shadowBlur=10;standbyCtx.fillStyle='#ffbd5a';standbyCtx.font='bold 48px Arial';standbyCtx.fillText(title,512,300);standbyCtx.fillStyle='#a8dfff';standbyCtx.font='30px Arial';standbyCtx.fillText('Choose a poster at the kiosk',512,385);standbyCtx.shadowBlur=0;standbyCanvasTexture.needsUpdate=true;}
  const standbyCanvasTexture=new THREE.CanvasTexture(standbyCanvas);drawStandby();
  const standbyMaterial=new THREE.MeshBasicMaterial({map:standbyCanvasTexture,side:THREE.DoubleSide});
@@ -776,7 +776,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  tBox(.08,2.7,7.25,tNeon(0x00eaff),V(kioskX+.22,5.55,0));
  // Kiosk header plate.
  tBox(.16,.65,7.2,tMat(0x080d1a,.35,.25),V(kioskX-.1,7.25,0));
- const headerCv=document.createElement('canvas');headerCv.width=1024;headerCv.height=180;const hctx=headerCv.getContext('2d');hctx.fillStyle='#080d1a';hctx.fillRect(0,0,1024,180);hctx.shadowColor='#00eaff';hctx.shadowBlur=24;hctx.fillStyle='#eaffff';hctx.textAlign='center';hctx.font='bold 94px Arial';hctx.fillText('NOW SHOWING',512,120);
+ const headerCv=document.createElement('canvas');headerCv.width=512;headerCv.height=90;const hctx=headerCv.getContext('2d');hctx.scale(2,2);hctx.fillStyle='#080d1a';hctx.fillRect(0,0,1024,180);hctx.shadowColor='#00eaff';hctx.shadowBlur=24;hctx.fillStyle='#eaffff';hctx.textAlign='center';hctx.font='bold 94px Arial';hctx.fillText('NOW SHOWING',512,120);
  tPlane(6.9,.58,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(headerCv),transparent:true,side:THREE.DoubleSide}),V(kioskX-.2,7.25,0),{y:Math.PI/2});
  moviePlaylist.forEach((movie,i)=>{
   const z=-2.7+i*1.8,cvTex=makePosterTexture(movie,i);
@@ -869,7 +869,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   tBox(.2,3.6,3.15,wallMat,V(cx-5,wallY,cz-2.925));
   tBox(.2,3.6,3.15,wallMat,V(cx-5,wallY,cz+2.925));
   tBox(.12,3.1,6.3,tMat(0x080a12,.45,.2),V(cx+4.82,6.05,cz));
-  const sc=document.createElement('canvas');sc.width=1024;sc.height=512;const q=sc.getContext('2d');
+  const sc=document.createElement('canvas');sc.width=512;sc.height=256;const q=sc.getContext('2d');q.scale(2,2);
   q.fillStyle='#080b18';q.fillRect(0,0,1024,512);q.strokeStyle=film.color;q.lineWidth=14;q.strokeRect(18,18,988,476);
   q.textAlign='center';q.fillStyle='#fff';q.font='bold 66px Arial';q.fillText(film.title,512,205);
   q.fillStyle='#ffe6b0';q.font='34px Arial';q.fillText('PRIVATE SCREENING ROOM',512,285);
@@ -882,7 +882,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
    tBox(.82,.5,.16,tMat(0x54172a,.05,.82),V(x-.34,4.78+row*.2,z));
   }
   // Glowing individual-room marquee and poster kiosk at the entrance.
-  const sign=document.createElement('canvas');sign.width=1024;sign.height=190;const g=sign.getContext('2d');
+  const sign=document.createElement('canvas');sign.width=512;sign.height=95;const g=sign.getContext('2d');g.scale(2,2);
   g.fillStyle='#080d1a';g.fillRect(0,0,1024,190);g.shadowColor=film.color;g.shadowBlur=26;g.fillStyle='#fff';g.textAlign='center';g.font='bold 72px Arial';g.fillText(film.title,512,112);
   tBox(.12,.8,7.8,tMat(0x080d1a,.35,.25),V(cx-4.7,7.05,cz));
   tPlane(7.45,.65,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sign),side:THREE.DoubleSide}),V(cx-4.82,7.05,cz),{y:Math.PI/2});
