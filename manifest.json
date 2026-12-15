@@ -1,0 +1,11 @@
+{
+  "name": "Gorilla Mall — WebXR",
+  "short_name": "Gorilla Mall",
+  "description": "A browser-based WebXR mall game.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#101820",
+  "theme_color": "#101820"
+}
