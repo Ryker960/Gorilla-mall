@@ -190,6 +190,52 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   <a-circle position="-14.55 1.85 14.18" radius=".22" color="#d94c32"></a-circle>
   <a-box position="-16 .32 14.42" width="4.9" height=".08" depth=".06" color="#ff9a36" material="emissive:#ff6b1a;emissiveIntensity:1.4"></a-box>
   <a-text value="PIZZA • WINGS • CRAZY BREAD" position="-16 2.72 14.68" rotation="0 180 0" align="center" color="#ffd49b" width="4.8"></a-text>
+
+ <!-- WALK-IN COMMERCIAL KITCHENS: the player can move behind each order counter. -->
+ <a-entity id="restaurantKitchens">
+  <!-- Chick-fil-A back kitchen: prep table, fryer and warming cabinet. -->
+  <a-box position="18.7 .55 -12" width="2.1" height="1.1" depth="6.1" color="#e8e8e8" data-solid></a-box>
+  <a-box position="18.7 1.13 -12" width="2.2" height=".12" depth="6.2" color="#b8c2c9"></a-box>
+  <a-box position="18.55 1.15 -14.15" width="1.35" height="1.45" depth="1.25" color="#343d46" data-solid></a-box>
+  <a-box position="18.55 1.38 -14.15" width="1.08" height=".55" depth=".08" color="#f0b43c"></a-box>
+  <a-text value="CHICK-FIL-A FRYER" position="18.55 2.08 -14.15" rotation="0 -90 0" align="center" color="#a51f32" width="2.4"></a-text>
+  <a-box position="18.55 1.15 -10.1" width="1.35" height="1.45" depth="1.25" color="#687782" data-solid></a-box>
+  <a-box position="18.55 1.35 -10.1" width="1.08" height=".48" depth=".08" color="#18232d"></a-box>
+  <a-text value="WARMER" position="18.55 2.05 -10.1" rotation="0 -90 0" align="center" color="#fff" width="1.8"></a-text>
+  <a-text value="CHICK-FIL-A KITCHEN" position="18.55 2.35 -12" rotation="0 -90 0" align="center" color="#b51f32" width="3.8"></a-text>
+  <!-- McDonald's kitchen: flat-top grill, fry station and prep counter. -->
+  <a-box position="18.7 .55 0" width="2.1" height="1.1" depth="6.1" color="#e8e8e8" data-solid></a-box>
+  <a-box position="18.7 1.13 0" width="2.2" height=".12" depth="6.2" color="#b8c2c9"></a-box>
+  <a-box position="18.55 1.18 -2.05" width="1.45" height="1.35" depth="1.5" color="#303941" data-solid></a-box>
+  <a-box position="18.55 1.88 -2.05" width="1.25" height=".08" depth="1.3" color="#33383e"></a-box>
+  <a-text value="FLAT TOP GRILL" position="18.55 2.35 -2.05" rotation="0 -90 0" align="center" color="#ffcf35" width="2.2"></a-text>
+  <a-box position="18.55 1.12 2.05" width="1.45" height="1.3" depth="1.5" color="#454e56" data-solid></a-box>
+  <a-box position="18.55 1.85 2.05" width="1.2" height=".08" depth="1.25" color="#20272e"></a-box>
+  <a-text value="FRY STATION" position="18.55 2.3 2.05" rotation="0 -90 0" align="center" color="#ffcf35" width="2"></a-text>
+  <a-text value="McDONALD'S KITCHEN" position="18.55 2.35 0" rotation="0 -90 0" align="center" color="#ffcf35" width="3.8"></a-text>
+  <!-- Burger King kitchen: grill, stovetop and assembly bench. -->
+  <a-box position="18.7 .55 12" width="2.1" height="1.1" depth="6.1" color="#e8e8e8" data-solid></a-box>
+  <a-box position="18.7 1.13 12" width="2.2" height=".12" depth="6.2" color="#b8c2c9"></a-box>
+  <a-box position="18.55 1.18 9.95" width="1.45" height="1.35" depth="1.5" color="#303941" data-solid></a-box>
+  <a-box position="18.55 1.88 9.95" width="1.25" height=".08" depth="1.3" color="#20272e"></a-box>
+  <a-text value="BURGER GRILL" position="18.55 2.35 9.95" rotation="0 -90 0" align="center" color="#f5a94b" width="2.2"></a-text>
+  <a-box position="18.55 1.15 14.05" width="1.45" height="1.3" depth="1.5" color="#414a53" data-solid></a-box>
+  <a-cylinder position="18.55 1.83 14.05" radius=".48" height=".09" color="#151b20"></a-cylinder>
+  <a-torus position="18.55 1.91 14.05" radius=".34" radius-tubular=".045" color="#ef9e39"></a-torus>
+  <a-text value="STOVETOP" position="18.55 2.35 14.05" rotation="0 -90 0" align="center" color="#f5a94b" width="1.8"></a-text>
+  <a-text value="BURGER KING KITCHEN" position="18.55 2.35 12" rotation="0 -90 0" align="center" color="#8b3d20" width="3.8"></a-text>
+  <!-- Little Caesars kitchen: dough prep, topping bench and a real-looking conveyor oven. -->
+  <a-box position="-16 .52 11.15" width="4.5" height="1.0" depth="2.0" color="#d7dce0" data-solid></a-box>
+  <a-box position="-16 1.05 11.15" width="4.6" height=".12" depth="2.1" color="#aeb8c1"></a-box>
+  <a-box position="-13.65 1.25 11.15" width="1.45" height="1.75" depth="2.0" color="#555f68" data-solid></a-box>
+  <a-box position="-12.9 1.48 11.15" width=".08" height=".65" depth="1.5" color="#171d24"></a-box>
+  <a-box position="-12.82 1.48 11.15" width=".08" height=".42" depth="1.15" color="#ff8c32" material="emissive:#ff6b1a;emissiveIntensity:1.1"></a-box>
+  <a-text value="PIZZA OVEN" position="-13.65 2.25 11.15" rotation="0 -90 0" align="center" color="#ffb45c" width="2.5"></a-text>
+  <a-text value="DOUGH + TOPPINGS PREP" position="-16 1.85 10.05" align="center" color="#b73520" width="4.4"></a-text>
+  <a-text id="pizzaCookStatus" value="ASSEMBLE: DOUGH + SAUCE + CHEESE + PEPPERONI" position="-16 2.45 10.0" align="center" color="#fff0d8" width="5.5"></a-text>
+  <a-text id="burgerCookStatus" value="PREP PATTY + BUN, THEN USE THE GRILL" position="18.55 2.75 12" rotation="0 -90 0" align="center" color="#fff0d8" width="4.8"></a-text>
+  <a-text id="chickenCookStatus" value="PREP CHICKEN + BUN, THEN USE THE FRYER" position="18.55 2.75 -12" rotation="0 -90 0" align="center" color="#fff0d8" width="4.8"></a-text>
+ </a-entity>
 </a-entity>
 
 <!-- SECRET ROOM: hidden bookcase entrance in the northwest corner -->
@@ -569,9 +615,25 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   if(kind==='fries'){foodPart(root,'a-box',[0,-.07,0],[.32,.25,.25],'#d83d32');for(let i=0;i<5;i++)foodPart(root,'a-box',[(i-2)*.055,.09,0],[.045,.28,.045],'#f7c84d');}
   if(kind==='soda'||kind==='boba'){foodPart(root,'a-cylinder',[0,0,0],[1,1,1],kind==='soda'?'#e84c4c':'#9a5d42',{radius:'.14',height:'.38'});foodPart(root,'a-cylinder',[0,.2,0],[1,1,1],'#f6e7d5',{radius:'.15',height:'.035'});foodPart(root,'a-cylinder',[.025,.32,0],[1,1,1],'#f5f1df',{radius:'.018',height:'.25'});}
   if(kind==='tray'){foodPart(root,'a-box',[0,0,0],[.65,.045,.42],'#a8b8c4');foodPart(root,'a-box',[0,.025,0],[.6,.018,.37],'#dce4e8');}
+  if(kind==='pizza-dough'){foodPart(root,'a-cylinder',[0,0,0],[1,1,1],'#d6a45f',{radius:'.34',height:'.055'});}
+  if(kind==='pizza-sauce'){foodPart(root,'a-cylinder',[0,0,0],[1,1,1],'#c83b25',{radius:'.16',height:'.12'});}
+  if(kind==='pizza-cheese'){foodPart(root,'a-sphere',[0,0,0],[.24,.12,.22],'#f4dc78');}
+  if(kind==='pizza-pepperoni'){for(let i=0;i<4;i++)foodPart(root,'a-cylinder',[(i%2)*.12-.06,0,Math.floor(i/2)*.12-.06],[1,1,1],'#b72e25',{radius:'.055',height:'.025'});}
+  if(kind==='burger-patty'){foodPart(root,'a-cylinder',[0,0,0],[1,1,1],'#75402a',{radius:'.22',height:'.09'});}
+  if(kind==='burger-bun'){foodPart(root,'a-sphere',[0,0,0],[.48,.22,.42],'#e8b65d');}
+  if(kind==='burger-cheese'){foodPart(root,'a-box',[0,0,0],[.38,.035,.34],'#f5d64b');}
+  if(kind==='chicken-filet'){foodPart(root,'a-sphere',[0,0,0],[.42,.14,.28],'#d79a42');}
+  if(kind==='chicken-bun'){foodPart(root,'a-sphere',[0,0,0],[.48,.22,.42],'#e8b65d');}
+  if(kind==='cooked-pizza'){foodPart(root,'a-cylinder',[0,0,0],[1,1,1],'#d7a14f',{radius:'.43',height:'.07'});foodPart(root,'a-cylinder',[0,.045,0],[1,1,1],'#e4b94e',{radius:'.38',height:'.025'});for(let i=0;i<9;i++)foodPart(root,'a-cylinder',[Math.cos(i*6.28/9)*.2,.07,Math.sin(i*6.28/9)*.2],[1,1,1],'#b82e24',{radius:'.045',height:'.018'});}
+  if(kind==='cooked-burger'){foodPart(root,'a-cylinder',[0,-.07,0],[1,1,1],'#714027',{radius:'.23',height:'.1'});foodPart(root,'a-sphere',[0,.03,0],[1.1,.34,1.05],'#e7b85e');foodPart(root,'a-box',[0,-.005,0],[.46,.04,.44],'#4f9b54');foodPart(root,'a-sphere',[0,.1,0],[1.05,.28,1.0],'#d9963f');}
+  if(kind==='cooked-chicken'){foodPart(root,'a-sphere',[0,0,0],[.42,.14,.28],'#b87532');foodPart(root,'a-box',[0,-.11,0],[.46,.04,.34],'#e8b65d');}
   return root;
  }
  foodItem('pizza-box',[-11,1.78,15.35]);foodItem('burger',[-1,1.78,15.35]);foodItem('fries',[1,1.8,15.35]);foodItem('soda',[2,1.83,15.35]);foodItem('boba',[11,1.82,15.35]);foodItem('tray',[-7,.98,8.5]);foodItem('tray',[7,.98,8.5]);
+ // Loose ingredients for hands-on pizza, burger and chicken preparation.
+ foodItem('pizza-dough',[-17,.25,12.1]);foodItem('pizza-sauce',[-16,.25,12.9]);foodItem('pizza-cheese',[-15,.25,12.1]);foodItem('pizza-pepperoni',[-17,.25,11.1]);
+ foodItem('burger-patty',[17.9,.25,11.0]);foodItem('burger-bun',[18.8,.25,11.0]);foodItem('burger-cheese',[17.9,.25,12.0]);
+ foodItem('chicken-filet',[17.9,.25,-12.0]);foodItem('chicken-bun',[18.8,.25,-12.0]);
  // Grip-based grab/drop/throw with lightweight gravity, bounce, and floor friction.
  const foodProps=[],grabbedSources=new Set();
  AFRAME.registerComponent('food-grabbable',{init(){this.v=V();this.heldBy=null;this.prevHand=null;this.bounces=0;foodProps.push(this);},tick(t,ms){
@@ -595,6 +657,46 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   this.v.x*=.995;this.v.z*=.995;
  }});
  window.__mallMobileFoodAction=(origin,direction)=>{let best=null,bestAlong=3.0,bestSide=.62;for(const item of foodProps){const p=V();item.el.object3D.getWorldPosition(p);const rel=p.sub(origin),along=rel.dot(direction);if(along<.15||along>bestAlong)continue;const side=rel.addScaledVector(direction,-along).length();if(side<bestSide){best=item;bestAlong=along;bestSide=side;}}if(!best)return false;if(best.mobileHeld){best.mobileHeld=false;best.v.copy(direction).multiplyScalar(3.8);best.v.y+=1.1;}else{best.mobileHeld=true;best.v.set(0,0,0);}return true;};
+ // Cooking loop: ingredients must be brought to prep zones, then the correct appliance is slapped.
+ const cookState={pizza:false,burger:false,chicken:false,ovenUntil:0,grillUntil:0,fryerUntil:0,lastHit:0};
+ const cookZones={
+  pizza:{prep:V(-16,.2,12.0),oven:V(-13.65,1.3,11.15),status:'#pizzaCookStatus',needs:['pizza-dough','pizza-sauce','pizza-cheese','pizza-pepperoni']},
+  burger:{prep:V(18.35,.2,11.0),oven:V(18.55,1.2,9.95),status:'#burgerCookStatus',needs:['burger-patty','burger-bun','burger-cheese']},
+  chicken:{prep:V(18.35,.2,-12.0),oven:V(18.55,1.2,-14.15),status:'#chickenCookStatus',needs:['chicken-filet','chicken-bun']}
+ };
+ function updateCookStatus(key,msg){const el=document.querySelector(cookZones[key].status);if(el)el.setAttribute('value',msg);}
+ function ingredientsReady(key){const z=cookZones[key];return z.needs.every(kind=>foodProps.some(p=>p.el.dataset.kind===kind&&p.el.object3D.position.distanceTo(z.prep)<1.25));}
+ function beginCooking(key){
+  const z=cookZones[key];if(!ingredientsReady(key)){updateCookStatus(key,key==='pizza'?'BRING ALL 4 PIZZA INGREDIENTS TO THE PREP TABLE':key==='burger'?'BRING PATTY, BUN + CHEESE TO THE PREP TABLE':'BRING CHICKEN + BUN TO THE PREP TABLE');return;}
+  const now=performance.now();
+  if(key==='pizza'){cookState.ovenUntil=now+9000;updateCookStatus(key,'PIZZA IN OVEN... WAIT 9 SECONDS');}
+  if(key==='burger'){cookState.grillUntil=now+6500;updateCookStatus(key,'BURGER ON GRILL... WAIT 6 SECONDS');}
+  if(key==='chicken'){cookState.fryerUntil=now+7500;updateCookStatus(key,'CHICKEN IN FRYER... WAIT 7 SECONDS');}
+  audio.slap();
+ }
+ function finishCooking(){
+  const now=performance.now();
+  if(cookState.ovenUntil&&now>=cookState.ovenUntil){cookState.ovenUntil=0;cookState.pizza=true;updateCookStatus('pizza','PIZZA IS BAKED! PICK UP YOUR HOT PIZZA');const e=foodItem('cooked-pizza',[-13.5,.55,11.15]);e.setAttribute('scale','.95 .95 .95');}
+  if(cookState.grillUntil&&now>=cookState.grillUntil){cookState.grillUntil=0;cookState.burger=true;updateCookStatus('burger','BURGER COOKED! PICK IT UP');foodItem('cooked-burger',[18.2,.5,9.95]);}
+  if(cookState.fryerUntil&&now>=cookState.fryerUntil){cookState.fryerUntil=0;cookState.chicken=true;updateCookStatus('chicken','CHICKEN COOKED! PICK IT UP');foodItem('cooked-chicken',[18.2,.5,-14.15]);}
+ }
+ function cookStationHit(p){
+  const now=performance.now();if(now-cookState.lastHit<800)return false;
+  for(const key of Object.keys(cookZones)){if(p.distanceTo(cookZones[key].oven)<1.15){cookState.lastHit=now;beginCooking(key);return true;}}
+  return false;
+ }
+ window.__mallCookStationAction=(origin,direction)=>{
+  const ray=new THREE.Ray(origin,direction);let best=null,along=3;
+  for(const key of Object.keys(cookZones)){const p=cookZones[key].oven.clone(),to=p.clone().sub(origin),d=to.dot(direction);if(d>.1&&d<along&&to.addScaledVector(direction,-d).length()<.85){best=p;along=d;}}
+  if(!best)return false;return cookStationHit(best);
+ };
+ AFRAME.registerComponent('mall-cooking-runtime',{tick(){
+  finishCooking();
+  const now=performance.now();if(now-cookState.lastHit<650)return;
+  for(const h of handEntries()){if(h.velocity.length()<.8)continue;if(cookStationHit(h.p))break;}
+ }});
+ scene.setAttribute('mall-cooking-runtime','');
+
  // Web Audio: generated ambience and short slap echo. No audio files.
  const audio={ctx:null,master:null,started:false,start(){if(this.started)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;this.ctx=new C();this.master=this.ctx.createGain();this.master.gain.value=.12;this.master.connect(this.ctx.destination);const osc=this.ctx.createOscillator(),gain=this.ctx.createGain(),filter=this.ctx.createBiquadFilter();osc.type='sine';osc.frequency.value=58;filter.type='lowpass';filter.frequency.value=120;gain.gain.value=.08;osc.connect(filter);filter.connect(gain);gain.connect(this.master);osc.start();this.started=true;},slap(){if(!this.ctx)this.start();if(!this.ctx)return;const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain(),d=this.ctx.createDelay(.4),fb=this.ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(55,t+.12);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);d.delayTime.value=.13;fb.gain.value=.2;o.connect(g);g.connect(this.master);g.connect(d);d.connect(fb);fb.connect(d);d.connect(this.master);o.start(t);o.stop(t+.24);}};
 
