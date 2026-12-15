@@ -48,6 +48,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
 <a-box position="0 3.8 13.5" width="34" height=".35" depth="11" material="src:#marbleCanvas;repeat:5 2;roughness:.24" data-solid></a-box>
 <a-box position="-13.5 3.8 0" width="11" height=".35" depth="16" material="src:#marbleCanvas;repeat:2 3;roughness:.24" data-solid></a-box>
 <a-box position="13.5 3.8 0" width="11" height=".35" depth="16" material="src:#marbleCanvas;repeat:2 3;roughness:.24" data-solid></a-box>
+<!-- Dedicated invisible collision decks reinforce all four upper-floor wings. -->
+<a-box position="0 3.80 -13.5" width="34" height=".36" depth="11" material="shader:flat;transparent:true;opacity:0" data-solid></a-box>
+<a-box position="0 3.80 13.5" width="34" height=".36" depth="11" material="shader:flat;transparent:true;opacity:0" data-solid></a-box>
+<a-box position="-13.5 3.80 0" width="11" height=".36" depth="16" material="shader:flat;transparent:true;opacity:0" data-solid></a-box>
+<a-box position="13.5 3.80 0" width="11" height=".36" depth="16" material="shader:flat;transparent:true;opacity:0" data-solid></a-box>
 <!-- glass balustrades + brushed metal caps -->
 <a-box position="0 4.35 -8" width="27" height="1.05" depth=".12" material="shader:flat;color:#9be6f3;opacity:0.25;transparent:true;depthWrite:false;side:front" data-solid></a-box>
 <a-box position="0 4.9 -8" width="27" height=".09" depth=".2" material="src:#metalCanvas;metalness:.85;roughness:.28"></a-box>
@@ -78,8 +83,28 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
 <a-cylinder position="-14 2 12" radius=".42" height="4" color="#8b6848" material="src:#woodCanvas;repeat:1 3;roughness:.8" data-solid></a-cylinder>
 <a-cylinder position="14 2 -12" radius=".42" height="4" color="#8b6848" material="src:#woodCanvas;repeat:1 3;roughness:.8" data-solid></a-cylinder>
 <a-entity id="palms"></a-entity>
-<!-- paired animated escalators are generated procedurally by escalator-system -->
-<a-entity id="escalators" escalator-system></a-entity>
+<!-- Wide fixed staircase replacing both escalators. -->
+<a-entity id="mallStairs">
+ <a-box position="-7.42 0.12 0" width=".48" height=".24" depth="2.25" color="#aeb8c1" data-solid></a-box>
+ <a-box position="-7.66 0.24 0" width=".48" height="0.48" depth="2.25" color="#b5c0c9" data-solid></a-box>
+ <a-box position="-8.00 0.36 0" width=".48" height="0.72" depth="2.25" color="#c4cdd4" data-solid></a-box>
+ <a-box position="-8.34 0.48 0" width=".48" height="0.96" depth="2.25" color="#b5c0c9" data-solid></a-box>
+ <a-box position="-8.68 0.60 0" width=".48" height="1.20" depth="2.25" color="#c4cdd4" data-solid></a-box>
+ <a-box position="-9.02 0.72 0" width=".48" height="1.44" depth="2.25" color="#b5c0c9" data-solid></a-box>
+ <a-box position="-9.36 0.84 0" width=".48" height="1.68" depth="2.25" color="#c4cdd4" data-solid></a-box>
+ <a-box position="-9.70 0.96 0" width=".48" height="1.92" depth="2.25" color="#b5c0c9" data-solid></a-box>
+ <a-box position="-10.04 1.08 0" width=".48" height="2.16" depth="2.25" color="#c4cdd4" data-solid></a-box>
+ <a-box position="-10.38 1.20 0" width=".48" height="2.40" depth="2.25" color="#b5c0c9" data-solid></a-box>
+ <a-box position="-10.72 1.32 0" width=".48" height="2.64" depth="2.25" color="#c4cdd4" data-solid></a-box>
+ <a-box position="-11.06 1.44 0" width=".48" height="2.88" depth="2.25" color="#b5c0c9" data-solid></a-box>
+ <a-box position="-11.40 1.56 0" width=".48" height="3.12" depth="2.25" color="#c4cdd4" data-solid></a-box>
+ <a-box position="-11.74 1.68 0" width=".48" height="3.36" depth="2.25" color="#b5c0c9" data-solid></a-box>
+ <a-box position="-12.08 1.80 0" width=".48" height="3.60" depth="2.25" color="#c4cdd4" data-solid></a-box>
+ <a-box position="-12.42 1.92 0" width=".48" height="3.84" depth="2.25" color="#b5c0c9" data-solid></a-box>
+ <a-box position="-12.65 3.82 0" width="2.6" height=".24" depth="2.8" color="#c4cdd4" data-solid></a-box>
+ <a-box position="-9.85 1.95 -1.22" width="5.9" height=".12" depth=".12" color="#87949e"></a-box>
+ <a-box position="-9.85 1.95 1.22" width="5.9" height=".12" depth=".12" color="#87949e"></a-box>
+</a-entity>
 <!-- shops and glass fronts -->
 <a-entity id="shops">
  <a-box position="-9 1.4 -18.1" width="6" height="2.8" depth=".35" color="#f7b7c8"></a-box><a-text value="LUMIÈRE • FASHION" position="-9 2.95 -17.88" align="center" color="#4c2433" width="8"></a-text>
@@ -282,113 +307,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  scene.addEventListener('loaded',()=>setTimeout(collect,900));setTimeout(collect,1800);
  function closestPoint(p,b){return V(clamp(p.x,b.min.x,b.max.x),clamp(p.y,b.min.y,b.max.y),clamp(p.z,b.min.z,b.max.z));}
  function hitSphere(p,r,b){const q=closestPoint(p,b);return p.distanceToSquared(q)<r*r;}
- // Fully procedural paired escalators: moving step meshes, scrolling rubber belts, and conveyor support.
- AFRAME.registerComponent('escalator-system',{
-  init(){
-   this.lanes=[];this.stepMeshes=[];this.railTextures=[];
-   const root=this.el.object3D,TH=THREE;
-   const lower=V(-7.15,.12,0),upper=V(-12.55,3.95,0),axis=upper.clone().sub(lower).normalize();
-   const length=upper.distanceTo(lower),angle=Math.atan2(axis.y,axis.x),count=22,stepSpacing=length/count;
-   const metal=new TH.MeshLambertMaterial({color:0x9ba8b1,metalness:.88,roughness:.3});
-   // One textured mesh per moving tread (instead of 13 separate meshes).
-   const treadMat=new TH.MeshLambertMaterial({color:0x68747d,metalness:0,roughness:1});
-   const glassMat=new TH.MeshBasicMaterial({color:0x9de7f2,transparent:true,opacity:.25,depthWrite:false,side:TH.FrontSide});
-   const rubberCanvas=document.createElement('canvas');rubberCanvas.width=256;rubberCanvas.height=64;
-   const rg=rubberCanvas.getContext('2d');rg.fillStyle='#171d21';rg.fillRect(0,0,256,64);
-   for(let x=0;x<256;x+=16){rg.fillStyle='#303a40';rg.fillRect(x,0,5,64);rg.fillStyle='#0c1114';rg.fillRect(x+6,0,3,64);}
-   const rubberTex=new TH.CanvasTexture(rubberCanvas);rubberTex.wrapS=TH.RepeatWrapping;rubberTex.wrapT=TH.RepeatWrapping;rubberTex.repeat.set(1,1);
-   const rubberMat=new TH.MeshLambertMaterial({color:0x242a2e,metalness:0,roughness:1,map:rubberTex});
-   treadMat.map=rubberTex;treadMat.needsUpdate=true;
-   const makeBox=(w,h,d,mat,pos,rot=0)=>{const m=new TH.Mesh(new TH.BoxGeometry(w,h,d),mat);m.position.copy(pos);m.rotation.z=rot;m.castShadow=true;m.receiveShadow=true;root.add(m);return m;};
-   // Two side-by-side lanes: left lane rises, right lane descends.
-   [-.82,.82].forEach((z,laneIndex)=>{
-    const up=laneIndex===0,dir=up?1:-1;
-    const mid=lower.clone().add(upper).multiplyScalar(.5);mid.z=z;
-    // Structural inclined pan, comb plates, side skirts and brushed-aluminium edge trim.
-    makeBox(length+.35,.22,1.52,metal,mid.clone().add(V(0,-.19,0)),angle);
-    [-.76,.76].forEach(side=>{
-     const sidePos=mid.clone();sidePos.z=z+side;
-     makeBox(length+.28,.13,.075,metal,sidePos.clone().add(V(0,.02,0)),angle);
-     // Transparent glass side panels and continuous dark rubber handrails.
-     const glass=makeBox(length-.12,.86,.045,glassMat,sidePos.clone().add(V(0,.55,0)),angle);
-     const cap=makeBox(length+.1,.11,.13,metal,sidePos.clone().add(V(0,1.02,0)),angle);
-     const railCurve=new TH.CatmullRomCurve3([
-      V(lower.x,lower.y+1.08,z+side),V(lower.x-1.1,lower.y+1.08,z+side),
-      V(upper.x+1.1,upper.y+1.08,z+side),V(upper.x,upper.y+1.08,z+side)
-     ]);
-     // Use a straight, smooth incline with rounded return caps.
-     const pts=[V(lower.x,lower.y+1.08,z+side),V(upper.x,upper.y+1.08,z+side)];
-     const tube=new TH.Mesh(new TH.TubeGeometry(new TH.LineCurve3(pts[0],pts[1]),48,.085,10,false),rubberMat);
-     root.add(tube);this.railTextures.push(rubberTex);
-     // Lower and upper return rollers.
-     [pts[0],pts[1]].forEach(p=>{const roller=new TH.Mesh(new TH.TorusGeometry(.12,.055,8,20),rubberMat);roller.position.copy(p);roller.rotation.y=Math.PI/2;root.add(roller);});
-    });
-    // Animated ribbed individual treads. Every tread is a separate moving mesh.
-    for(let i=0;i<count;i++){
-     const group=new TH.Group();root.add(group);
-     const tread=new TH.Mesh(new TH.BoxGeometry(1.34,.095,.255),treadMat);tread.castShadow=false;tread.receiveShadow=false;group.add(tread);
-     this.stepMeshes.push({group,lane:z,dir,index:i,count});
-    }
-    // Entry plates and directional indicators.
-    [0,1].forEach(end=>{
-     const p=end===0?lower.clone():upper.clone();p.z=z;p.y+=.04;
-     const plate=makeBox(1.15,.12,1.58,metal,p,0);
-     const light=new TH.Mesh(new TH.BoxGeometry(.58,.035,.24),new TH.MeshLambertMaterial({color:up?0x22e66b:0xf04444,emissive:up?0x0caa38:0xc51d1d,emissiveIntensity:1.8}));
-     light.position.set(p.x,p.y+.09,p.z);root.add(light);
-     const label=new TH.Mesh(new TH.BoxGeometry(.42,.018,.16),new TH.MeshLambertMaterial({color:0xe7edf0,metalness:.65,roughness:.3}));label.position.set(p.x,p.y+.115,p.z+.42);root.add(label);
-    });
-    this.lanes.push({z,dir,up,lower:lower.clone(),upper:upper.clone(),axis:axis.clone(),length});
-   });
-   // Escalator landing guards and polished comb-edge trim.
-   [-.82,.82].forEach(z=>[lower,upper].forEach(p=>makeBox(1.05,.08,1.58,metal,V(p.x,p.y-.01,z),0)));
-   this.speed=1.05;
-  },
-  tick(t,ms){
-   const dt=Math.min(.04,ms/1000),travel=this.speed*dt;
-   this.stepMeshes.forEach(s=>{
-    const lane=this.lanes.find(l=>l.z===s.lane);if(!lane)return;
-    let phase=(s.index/s.count+(t/1000*this.speed/lane.length)*s.dir)%1;if(phase<0)phase+=1;
-    const p=lane.lower.clone().lerp(lane.upper,phase);p.z=s.lane;p.y+=.105;
-    s.group.position.copy(p);s.group.rotation.z=Math.atan2(lane.axis.y,lane.axis.x);
-   });
-   this.railTextures.forEach(tex=>{tex.offset.x=(t/1000*this.speed*.22)%1;});
-   // Conveyor contact support for the player body: smooth, directional carry along the incline.
-   const rigEl=document.querySelector('#rig'),move=rigEl&&rigEl.components['gorilla-move'];if(!move)return;
-   const p=rigEl.object3D.position;
-   for(const lane of this.lanes){
-    const along=p.clone().sub(lane.lower).dot(lane.axis),u=along/lane.length;
-    if(u<-.04||u>1.04||Math.abs(p.z-lane.z)>.62)continue;
-    const surface=lane.lower.y+lane.axis.y*along;
-    if(Math.abs(p.y-surface)>.48||move.velocity.y>2.1)continue;
-    const direction=lane.axis.clone().multiplyScalar(lane.dir);
-    // Keep the feet supported on the incline while the conveyor adds smooth travel speed.
-    const nextAlong=clamp(along+this.speed*dt*lane.dir,0,lane.length);
-    p.x=lane.lower.x+lane.axis.x*nextAlong;
-    p.y=lane.lower.y+lane.axis.y*nextAlong;
-    move.velocity.x=direction.x*this.speed;
-    move.velocity.y=direction.y*this.speed;
-    move.grounded=true;
-    break;
-   }
-  },
-  handTouches(point,radius){
-   for(const lane of this.lanes){
-    const along=point.clone().sub(lane.lower).dot(lane.axis),u=along/lane.length;
-    if(u>=-.08&&u<=1.08&&Math.abs(point.z-lane.z)<1.02){
-     const surface=lane.lower.y+lane.axis.y*along;
-     if(Math.abs(point.y-surface)<.42||Math.abs(point.y-(surface+1.02))<.2)return true;
-    }
-   }
-   return false;
-  }
- });
- // Explicitly attach after registration so existing markup cannot miss initialization.
- const escalatorHost=scene.querySelector('#escalators');
- if(escalatorHost)escalatorHost.setAttribute('escalator-system','');
- // Build once scene is ready; meshes use only local Three.js geometry/materials.
- scene.addEventListener('loaded',()=>{const host=document.querySelector('#escalators');if(host&&!host.components['escalator-system'])host.setAttribute('escalator-system','');});
+ // Fixed staircase replaces the animated escalator system.
 
- // Hand controller/hand tracking pose -> sphere collider, velocity impulse to player.
+  // Hand controller/hand tracking pose -> sphere collider, velocity impulse to player.
  AFRAME.registerComponent('hand-push',{schema:{hand:{default:'left'}},init(){this.prev=null;this.wasTouch=false;},tick(t,ms){
   if(!scene.is('vr-mode'))return;const o=this.el.object3D;if(!o.visible)return;
   const p=V();o.getWorldPosition(p);if(!this.prev){this.prev=p.clone();return;}
