@@ -164,6 +164,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
 (function(){
  const scene=document.querySelector('#scene'),rig=document.querySelector('#rig'),head=document.querySelector('#head');
  const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ // Keep touch-drag yaw and vertical pitch on separate, predictable axes.
+ head.object3D.rotation.order='YXZ';
  // Convert A-Frame-created meshes to lightweight unlit glass or Lambert materials.
  function applyLightweightMaterials(){
   scene.object3D.traverse(obj=>{
@@ -942,7 +944,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  const mobileJumpBtn=document.querySelector('#jumpBtn'),mobileInteractBtn=document.querySelector('#interactBtn');
  let stickPointer=null,lookPointer=null,lastLook=null,lookLastTime=0;
  function isTouchDevice(){return ('ontouchstart' in window)||navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;}
- function showMobileControls(){if(isTouchDevice()&&!scene.is('vr-mode'))mobileUI.style.display='block';}
+ function showMobileControls(){mobileUI.style.display=(isTouchDevice()&&!scene.is('vr-mode'))?'block':'none';}
  function updateStick(x,y){const r=mobileStickBaseEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=x-cx,dy=y-cy;const max=48,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max;}mobileInput.x=dx/max;mobileInput.z=dy/max;mobileStickKnobEl.style.transform='translate('+dx+'px,'+dy+'px)';}
  function resetStick(){stickPointer=null;mobileInput.x=0;mobileInput.z=0;mobileStickKnobEl.style.transform='translate(0,0)';}
  mobileStickBaseEl.addEventListener('pointerdown',e=>{if(scene.is('vr-mode'))return;e.preventDefault();stickPointer=e.pointerId;mobileStickBaseEl.setPointerCapture(e.pointerId);updateStick(e.clientX,e.clientY);});
