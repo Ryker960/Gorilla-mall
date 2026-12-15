@@ -198,6 +198,29 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  <a-entity light="type:point;color:#8e8cff;intensity:.55;distance:7" position="-14.5 2.5 -13.5"></a-entity>
 </a-entity>
 
+
+<!-- SUPER DUPER POOPER SECRET ROOM: hidden behind a button-operated sliding door. -->
+<a-entity id="pooperSecretRoom">
+ <a-box position="-14.5 -.16 -6" width="7.2" height=".3" depth="7.2" color="#28213b" data-solid></a-box>
+ <a-box position="-14.5 1.55 -9.55" width="7.2" height="3.1" depth=".25" color="#382544" data-solid></a-box>
+ <a-box position="-18.05 1.55 -6" width=".25" height="3.1" depth="7.2" color="#382544" data-solid></a-box>
+ <a-box position="-10.95 1.55 -6" width=".25" height="3.1" depth="7.2" color="#382544" data-solid></a-box>
+ <a-box position="-14.5 3.12 -6" width="7.2" height=".2" depth="7.2" color="#241a35"></a-box>
+ <a-box position="-14.5 1.55 -2.45" width="7.2" height="3.1" depth=".25" color="#382544" data-solid></a-box>
+ <a-box id="pooperSecretDoor" position="-14.5 1.55 -9.42" width="2.1" height="2.8" depth=".22" color="#ff5ad9" material="emissive:#a80085;emissiveIntensity:.35" data-solid></a-box>
+ <a-text value="SUPER DUPER POOPER" position="-14.5 2.55 -9.7" align="center" color="#ff9beb" width="5"></a-text>
+ <a-text value="SECRET ROOM" position="-14.5 2.15 -9.7" align="center" color="#ffffff" width="3"></a-text>
+ <a-box position="-14.5 .04 -6" width="2.4" height=".08" depth="2.4" color="#7b4d91" material="emissive:#5d247c;emissiveIntensity:.4"></a-box>
+ <a-cylinder position="-14.5 .55 -5.8" radius=".58" height="1" color="#a5f05b" material="emissive:#4c8b1d;emissiveIntensity:.5"></a-cylinder>
+ <a-sphere position="-14.5 1.2 -5.8" radius=".45" color="#8be34b"></a-sphere>
+ <a-text value="THE POOPER THRONE" position="-14.5 2.2 -5.8" align="center" color="#d7ff9b" width="4"></a-text>
+ <a-entity light="type:point;color:#baff72;intensity:1.1;distance:9" position="-14.5 2.3 -6"></a-entity>
+</a-entity>
+<!-- Secret button is mounted in the existing hidden lounge. -->
+<a-box id="pooperButtonMount" position="-14.5 1.15 -12.55" width=".9" height=".9" depth=".18" color="#29253a" data-solid></a-box>
+<a-cylinder id="pooperSecretButton" position="-14.5 1.15 -12.39" rotation="90 0 0" radius=".25" height=".12" color="#ff55df" material="emissive:#ff00bf;emissiveIntensity:1"></a-cylinder>
+<a-text value="??? PRESS ???" position="-14.5 1.85 -12.35" align="center" color="#ff9bec" width="3.2"></a-text>
+
 </a-scene>
 <script>
 (function(){
@@ -1000,6 +1023,33 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  tBox(.12,.12,54,tNeon(0x00dfff),V(24.1,4.18,0));
 
 
+
+
+ // Button-operated SUPER DUPER POOPER room. Press the glowing wall button in the hidden lounge.
+ const poopDoor=document.querySelector('#pooperSecretDoor'),poopButton=document.querySelector('#pooperSecretButton');
+ let poopDoorOpen=false,poopTriggerWasDown=false;
+ function togglePooperDoor(){
+  poopDoorOpen=!poopDoorOpen;
+  poopDoor.setAttribute('animation__slide',{property:'position',to:poopDoorOpen?'-18.1 1.55 -9.42':'-14.5 1.55 -9.42',dur:420,easing:'easeInOutQuad'});
+  poopButton.setAttribute('color',poopDoorOpen?'#72ff7b':'#ff55df');
+  poopButton.setAttribute('material','emissive:'+(poopDoorOpen?'#20d944':'#ff00bf')+';emissiveIntensity:1');
+ }
+ function nearPooperButton(){const p=rig.object3D.position;return Math.hypot(p.x+14.5,p.z+12.55)<2.25&&p.y<3;}
+ poopButton.addEventListener('click',togglePooperDoor);
+ window.addEventListener('keydown',e=>{if(e.code==='KeyE'&&nearPooperButton())togglePooperDoor();});
+ const poopInteract=document.querySelector('#interactBtn');
+ if(poopInteract)poopInteract.addEventListener('pointerdown',()=>{if(nearPooperButton())togglePooperDoor();});
+ AFRAME.registerComponent('pooper-button-controller',{
+  tick(){
+   if(!scene.is('vr-mode'))return;
+   const session=scene.renderer&&scene.renderer.xr&&scene.renderer.xr.getSession();let down=false;
+   if(session)for(const src of session.inputSources){if(src.gamepad&&src.gamepad.buttons&&src.gamepad.buttons[0]?.pressed)down=true;}
+   if(down&&!poopTriggerWasDown&&nearPooperButton())togglePooperDoor();
+   poopTriggerWasDown=down;
+  }
+ });
+ scene.setAttribute('pooper-button-controller','');
+ setTimeout(()=>{if(typeof collect==='function')collect();},2200);
 
  // SECRET EXTREME PARKOUR ROOM. Enter the glowing portal inside the hidden lounge.
  const parkourGroup=document.createElement('a-entity');parkourGroup.setAttribute('id','secretParkourCourse');scene.appendChild(parkourGroup);
