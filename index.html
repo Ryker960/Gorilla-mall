@@ -160,11 +160,59 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
 <!-- upper floor display furniture -->
 <a-box position="-13 4.35 -13" width="3" height=".8" depth="1" material="src:#woodCanvas" data-solid></a-box>
 <a-box position="13 4.35 13" width="3" height=".8" depth="1" material="src:#woodCanvas" data-solid></a-box>
+
+<!-- SECRET ROOM: hidden bookcase entrance in the northwest corner -->
+<a-entity id="secretLounge">
+ <a-box position="-14.5 .06 -13.5" width="5.8" height=".12" depth="5.8" color="#252b45" data-solid></a-box>
+ <a-box position="-14.5 1.6 -16.4" width="5.8" height="3.2" depth=".18" color="#171b32" data-solid></a-box>
+ <a-box position="-17.4 1.6 -13.5" width=".18" height="3.2" depth="5.8" color="#171b32" data-solid></a-box>
+ <a-box position="-11.6 1.6 -15.5" width=".18" height="3.2" depth="1.8" color="#171b32" data-solid></a-box>
+ <a-box position="-11.6 1.6 -11.5" width=".18" height="3.2" depth="2" color="#171b32" data-solid></a-box>
+ <a-box position="-14.5 3.2 -13.5" width="5.8" height=".18" depth="5.8" color="#171b32" data-solid></a-box>
+ <!-- Sliding bookcase door: it moves aside when the player approaches. -->
+ <a-entity id="secretBookDoor" position="-11.52 1.45 -13.5" secret-door>
+  <a-box position="0 0 0" width=".22" height="2.85" depth="1.85" color="#493323"></a-box>
+  <a-box position=".13 0 0" width=".06" height="2.7" depth="1.72" color="#70472f"></a-box>
+  <a-box position=".18 .78 -.58" width=".07" height=".42" depth=".18" color="#e6b85e"></a-box>
+  <a-box position=".18 .25 -.58" width=".07" height=".42" depth=".18" color="#58c9d0"></a-box>
+  <a-box position=".18 -.28 -.58" width=".07" height=".42" depth=".18" color="#d77cae"></a-box>
+  <a-box position=".18 .78 0" width=".07" height=".42" depth=".18" color="#7e9edb"></a-box>
+  <a-box position=".18 .25 0" width=".07" height=".42" depth=".18" color="#e6b85e"></a-box>
+  <a-box position=".18 -.28 0" width=".07" height=".42" depth=".18" color="#58c9d0"></a-box>
+  <a-box position=".18 .78 .58" width=".07" height=".42" depth=".18" color="#d77cae"></a-box>
+  <a-box position=".18 .25 .58" width=".07" height=".42" depth=".18" color="#7e9edb"></a-box>
+  <a-box position=".18 -.28 .58" width=".07" height=".42" depth=".18" color="#e6b85e"></a-box>
+ </a-entity>
+ <!-- Secret lounge interior -->
+ <a-box position="-14.5 .35 -13.5" width="3.1" height=".55" depth="1.05" color="#694b87" data-solid></a-box>
+ <a-box position="-14.5 .78 -13.5" width="3.1" height=".42" depth=".98" color="#9873bd"></a-box>
+ <a-box position="-14.5 .95 -14.02" width="3.1" height=".75" depth=".22" color="#76559b"></a-box>
+ <a-box position="-14.5 .45 -11.8" width="1.35" height=".16" depth=".85" color="#d3b477" data-solid></a-box>
+ <a-cylinder position="-14.5 .22 -11.8" radius=".09" height=".42" color="#8b7356" data-solid></a-cylinder>
+ <a-box position="-16.75 1.55 -13.5" width=".12" height="2.5" depth="2.8" color="#252c49"></a-box>
+ <a-text value="THE HIDDEN LOUNGE" position="-14.5 2.65 -16.27" align="center" color="#8ef0cf" width="4.8"></a-text>
+ <a-text value="YOU FOUND IT!" position="-14.5 2.18 -16.25" align="center" color="#ffd27c" width="3.2"></a-text>
+ <a-sphere position="-16.4 2.45 -14.7" radius=".18" color="#8ef0cf" material="emissive:#39e6c3;emissiveIntensity:.8"></a-sphere>
+ <a-sphere position="-12.6 2.45 -14.7" radius=".18" color="#ff86c8" material="emissive:#ff4fa8;emissiveIntensity:.8"></a-sphere>
+ <a-box position="-14.5 2.95 -13.5" width="3.8" height=".035" depth="3.8" color="#6e78b8" material="emissive:#343b80;emissiveIntensity:.35"></a-box>
+ <a-entity light="type:point;color:#8e8cff;intensity:.55;distance:7" position="-14.5 2.5 -13.5"></a-entity>
+</a-entity>
+
 </a-scene>
 <script>
 (function(){
  const scene=document.querySelector('#scene'),rig=document.querySelector('#rig'),head=document.querySelector('#head');
  const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+ // Secret bookcase door slides aside when the player gets close to its hidden entrance.
+ AFRAME.registerComponent('secret-door',{
+  tick(){
+   const p=rig.object3D.position;
+   const near=Math.hypot(p.x+10.5,p.z+13.5)<2.5;
+   const target=near?-11.5:-13.5;
+   this.el.object3D.position.z+=(target-this.el.object3D.position.z)*.14;
+  }
+ });
  // Keep touch-drag yaw and vertical pitch on separate, predictable axes.
  head.object3D.rotation.order='YXZ';
  // Convert A-Frame-created meshes to lightweight unlit glass or Lambert materials.
