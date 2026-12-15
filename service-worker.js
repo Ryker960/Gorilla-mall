@@ -1,4 +1,4 @@
-const CACHE_NAME='gorilla-mall-offline-v1';
+const CACHE_NAME='gorilla-mall-offline-v2';
 const AFRAME_URL='https://aframe.io/releases/1.7.1/aframe.min.js';
 
 self.addEventListener('install',event=>{
