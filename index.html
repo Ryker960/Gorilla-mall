@@ -586,7 +586,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  const audio={ctx:null,master:null,started:false,start(){if(this.started)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;this.ctx=new C();this.master=this.ctx.createGain();this.master.gain.value=.12;this.master.connect(this.ctx.destination);const osc=this.ctx.createOscillator(),gain=this.ctx.createGain(),filter=this.ctx.createBiquadFilter();osc.type='sine';osc.frequency.value=58;filter.type='lowpass';filter.frequency.value=120;gain.gain.value=.08;osc.connect(filter);filter.connect(gain);gain.connect(this.master);osc.start();this.started=true;},slap(){if(!this.ctx)this.start();if(!this.ctx)return;const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain(),d=this.ctx.createDelay(.4),fb=this.ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(55,t+.12);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);d.delayTime.value=.13;fb.gain.value=.2;o.connect(g);g.connect(this.master);g.connect(d);d.connect(fb);fb.connect(d);d.connect(this.master);o.start(t);o.stop(t+.24);}};
 
  // NEON ARCADE: all geometry, carpet, cabinet pixel art, prizes and sounds are generated locally.
- const arcadeRoot=new THREE.Group();arcadeRoot.name='Neon Arcade';arcadeRoot.position.y=-4;scene.object3D.add(arcadeRoot);
+ const arcadeRoot=new THREE.Group();arcadeRoot.name='Neon Arcade';arcadeRoot.position.y=-4.02;scene.object3D.add(arcadeRoot);
  const mat=(color,metalness=0,roughness=.6,emissive=0x000000,intensity=0)=>new THREE.MeshLambertMaterial({color,metalness,roughness,emissive,emissiveIntensity:intensity});
  const mesh=(geo,material,pos,rot)=>{const m=new THREE.Mesh(geo,material);m.position.copy(pos);if(rot)m.rotation.set(rot.x||0,rot.y||0,rot.z||0);m.castShadow=true;m.receiveShadow=true;arcadeRoot.add(m);return m;};
  const box=(w,h,d,material,pos)=>mesh(new THREE.BoxGeometry(w,h,d),material,pos);
@@ -758,7 +758,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  const moviePlaylist=[
   {title:'Lilo & Stitch (2025)',runtime:'1 hr 48 min',url:'',room:'Theater 1'},
  ];
- const theaterRoot=new THREE.Group();theaterRoot.name='Curated Movie Theater';theaterRoot.position.y=-4;scene.object3D.add(theaterRoot);
+ const theaterRoot=new THREE.Group();theaterRoot.name='Curated Movie Theater';theaterRoot.position.y=-4.02;scene.object3D.add(theaterRoot);
  const tMat=(color,metalness=.15,roughness=.55,emissive=0x000000,intensity=0)=>new THREE.MeshLambertMaterial({color,metalness,roughness,emissive,emissiveIntensity:intensity});
  const tBox=(w,h,d,material,pos)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.copy(pos);o.castShadow=true;o.receiveShadow=true;theaterRoot.add(o);return o;};
  const tPlane=(w,h,material,pos,rot)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);o.position.copy(pos);o.rotation.set(rot.x||0,rot.y||0,rot.z||0);theaterRoot.add(o);return o;};
@@ -979,58 +979,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  scene.setAttribute('pooper-button-controller','');
  setTimeout(()=>{if(typeof collect==='function')collect();},2200);
 
- // SECRET EXTREME PARKOUR ROOM. Enter the glowing portal inside the hidden lounge.
- const parkourGroup=document.createElement('a-entity');parkourGroup.setAttribute('id','secretParkourCourse');scene.appendChild(parkourGroup);
- function pkBox(id,pos,size,color,extra=''){
-  const e=document.createElement('a-box');e.setAttribute('id',id);e.setAttribute('position',pos.join(' '));e.setAttribute('width',size[0]);e.setAttribute('height',size[1]);e.setAttribute('depth',size[2]);e.setAttribute('color',color);e.setAttribute('material','roughness:.72;metalness:.08');e.setAttribute('data-solid','');if(extra)e.setAttribute('material',extra);parkourGroup.appendChild(e);return e;
- }
- function pkText(value,pos,color='#ffffff',width=8){const e=document.createElement('a-text');e.setAttribute('value',value);e.setAttribute('position',pos.join(' '));e.setAttribute('align','center');e.setAttribute('color',color);e.setAttribute('width',width);parkourGroup.appendChild(e);return e;}
- // A discreet portal is placed in the lounge; approaching it starts the challenge.
- const pkPortal=document.createElement('a-torus');pkPortal.setAttribute('position','-14.5 1.15 -14.9');pkPortal.setAttribute('radius','0.72');pkPortal.setAttribute('radius-tubular','.09');pkPortal.setAttribute('color','#ff4bd8');pkPortal.setAttribute('material','emissive:#a50088;emissiveIntensity:1');parkourGroup.appendChild(pkPortal);
- pkText('SECRET PARKOUR',[-14.5,2.25,-14.9],'#ff9bec',4);
- // Suspended challenge arena above the mall: narrow, separated pads with a safe return.
- // No continuous floor: missed jumps fall into the reset zone.
- pkText('THE IMPOSSIBLE COURSE',[0,16.5,14],'#ff8be8',12);
- pkText('Reach the gold platform. Checkpoint halfway.',[0,15.6,14],'#b9f8ff',8);
- const pkPads=[];
- const pkCoords=[
-  [-14,12,14,2.2,1.1],[-11.4,12.65,12.8,1.05,1.05],[-8.8,13.3,14.1,.95,.95],
-  [-6.2,13.85,12.7,.85,.85],[-3.6,14.4,14.2,.82,.82],[-1,14.95,12.7,.78,.78],
-  [1.6,15.45,14.1,.76,.76],[4.2,15.95,12.65,.72,.72],[6.8,16.45,14.15,.72,.72],
-  [9.4,16.9,12.65,.72,.72],[12,17.35,14.1,.8,.8],[14.7,17.8,12.7,1.8,1.8]
- ];
- pkCoords.forEach((c,i)=>{
-  const e=pkBox('pkPad'+i,[c[0],c[1]-.12,c[2]],[c[3],.24,c[4]],i===11?'#ffd45c':(i===6?'#58e6a7':'#5c8cff'));
-  e.dataset.pkIndex=String(i);pkPads.push(e);
- });
- // Thin balance beam section and two stepping stones make the route intentionally unforgiving.
- pkBox('pkBalanceBeam',[3.1,15.55,13.4],[3.2,.18,.28],'#ff8be8');
- pkBox('pkCheckpointGlow',[1.6,15.62,14.1],[.9,.05,.9],'#58e6a7','color:#58e6a7;emissive:#168a59;emissiveIntensity:.8');
- pkText('CHECKPOINT',[1.6,16.15,14.1],'#8fffd0',3);
- pkText('FINISH',[14.7,18.9,12.7],'#ffe28a',3);
- const pkStatus=document.createElement('a-text');pkStatus.setAttribute('value','');pkStatus.setAttribute('position','0 18 14');pkStatus.setAttribute('align','center');pkStatus.setAttribute('color','#ffffff');pkStatus.setAttribute('width','7');parkourGroup.appendChild(pkStatus);
- let pkActive=false,pkCheckpoint={x:-14,y:12.7,z:14},pkPortalCooldown=0,pkWin=false;
- const pkDisappearing=[2,4,8,10],pkTimers=new Map();
- function pkSetStatus(msg){pkStatus.setAttribute('value',msg);}
- function pkStart(){pkActive=true;pkWin=false;pkCheckpoint={x:-14,y:12.7,z:14};rig.object3D.position.set(-14,12.7,14);const mover=rig.components['gorilla-move'];if(mover)mover.velocity.set(0,0,0);pkSetStatus('GOOD LUCK!');}
- function pkReset(){rig.object3D.position.set(pkCheckpoint.x,pkCheckpoint.y,pkCheckpoint.z);const mover=rig.components['gorilla-move'];if(mover)mover.velocity.set(0,0,0);pkSetStatus('BACK TO CHECKPOINT');}
- function pkRuntime(dt){
-  const p=rig.object3D.position;
-  if(!pkActive&&Math.hypot(p.x+14.5,p.z+14.9)<1.35&&p.y<3){pkPortalCooldown-=dt;if(pkPortalCooldown<=0){pkPortalCooldown=2;pkStart();}}
-  if(!pkActive)return;
-  if(p.y<8.5){pkReset();return;}
-  if(p.x>0.5&&p.x<2.8&&p.z>13.5&&p.z<14.7&&pkCheckpoint.x<0){pkCheckpoint={x:1.6,y:16.1,z:14.1};pkSetStatus('CHECKPOINT SAVED!');}
-  pkDisappearing.forEach(i=>{
-   const pad=pkPads[i],d=Math.hypot(p.x-pad.object3D.position.x,p.z-pad.object3D.position.z);
-   if(d<.62&&p.y>=pad.object3D.position.y+.1&&!pkTimers.has(i)){pkTimers.set(i,3);pad.setAttribute('visible','false');collect();}
-  });
-  for(const [i,t] of pkTimers){const n=t-dt;if(n<=0){pkPads[i].setAttribute('visible','true');pkTimers.delete(i);collect();}else pkTimers.set(i,n);}
-  if(!pkWin&&p.x>13.6&&p.z>11.7&&p.z<13.7&&p.y>17){pkWin=true;pkActive=false;pkSetStatus('PARKOUR CHAMPION!');try{localStorage.setItem('gorillaMallParkourChampion','true');}catch(e){}}
- }
- AFRAME.registerComponent('secret-parkour-runtime',{tick(t,ms){pkRuntime(Math.min(.05,ms/1000));}});
- scene.setAttribute('secret-parkour-runtime','');
- // Refresh collision bounds after the new challenge platforms have been created.
- setTimeout(()=>{if(typeof collect==='function')collect();},2200);
+ // One-floor layout cleanup: removed the suspended parkour arena above the mall roof.
+ // The mall itself now contains no elevated walkways, upper decks, stairs, or escalators.
 
  // Unified mobile controls: one pointer-event path for touchscreens and styluses.
  const mobileUI=document.querySelector('#mobileUI'),mobileLookPadEl=document.querySelector('#lookPad');
