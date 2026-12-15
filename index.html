@@ -16,7 +16,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
 #mobileButtons{position:absolute;right:18px;bottom:24px;display:flex;flex-direction:column;gap:12px;pointer-events:auto}
 .mobileBtn{border:2px solid #ffffffaa;border-radius:16px;padding:15px 18px;min-width:88px;background:#10251fdd;color:#fff;font-weight:800;font-size:14px;touch-action:none}
 #mobileHint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);color:#fff;background:#101820aa;border-radius:10px;padding:6px 10px;font-size:11px;white-space:nowrap}
-@media (hover:none) and (pointer:coarse), (max-width:900px){#mobileUI{display:block}#panel{top:10px;left:10px;max-width:190px;font-size:10px}#vr{top:10px;right:10px;padding:10px 12px}body{overscroll-behavior:none;touch-action:none}}
+@media (hover:none) and (pointer:coarse), (max-width:900px){#mobileUI{display:block;z-index:99999}#panel{top:10px;left:10px;max-width:190px;font-size:10px}#vr{top:10px;right:10px;padding:10px 12px}body{overscroll-behavior:none;touch-action:none}}
 </style>
 </head>
 <body>
@@ -889,6 +889,27 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  // Phone/tablet controls: left virtual joystick, right-side swipe look, jump button.
  const mobileStickBaseEl=document.querySelector('#stickBase'),mobileStickKnobEl=document.querySelector('#stickKnob'),mobileLookPadEl=document.querySelector('#lookPad');
  let mobileStickPointer=null,mobileLookPointer=null,mobileLastLook=null;
+ // Capture touchscreen drags at document level as a fallback for browsers
+ // that do not deliver pointer events reliably to the overlay.
+ let mobileTouchId=null;
+ function resetMobileStick(){mobileTouchId=null;mobileInput.x=0;mobileInput.z=0;mobileStickKnobEl.style.transform='translate(0,0)';}
+ document.addEventListener('touchstart',e=>{
+  if(mobileTouchId!==null)return;
+  const r=mobileStickBaseEl.getBoundingClientRect();
+  for(const touch of e.changedTouches){
+   if(touch.clientX>=r.left&&touch.clientX<=r.right&&touch.clientY>=r.top&&touch.clientY<=r.bottom){
+    mobileTouchId=touch.identifier;mobileUpdateStick({clientX:touch.clientX,clientY:touch.clientY});e.preventDefault();break;
+   }
+  }
+ },{passive:false,capture:true});
+ document.addEventListener('touchmove',e=>{
+  if(mobileTouchId===null)return;
+  for(const touch of e.changedTouches){if(touch.identifier===mobileTouchId){mobileUpdateStick({clientX:touch.clientX,clientY:touch.clientY});e.preventDefault();break;}}
+ },{passive:false,capture:true});
+ document.addEventListener('touchend',e=>{if(mobileTouchId===null)return;for(const touch of e.changedTouches){if(touch.identifier===mobileTouchId){resetMobileStick();break;}}},{passive:false,capture:true});
+ document.addEventListener('touchcancel',resetMobileStick,{passive:true,capture:true});
+ if(window.innerWidth<=900||('ontouchstart' in window)){document.querySelector('#mobileUI').style.display='block';}
+
  function mobileUpdateStick(e){const r=mobileStickBaseEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=43,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max;}mobileInput.x=dx/max;mobileInput.z=-dy/max;mobileStickKnobEl.style.transform='translate('+dx+'px,'+dy+'px)';}
  function mobileTouchPoint(e){const t=e.touches&&e.touches[0]||e.changedTouches&&e.changedTouches[0];if(!t)return;mobileUpdateStick({clientX:t.clientX,clientY:t.clientY});}
  mobileStickBaseEl.addEventListener('touchstart',e=>{e.preventDefault();mobileTouchPoint(e);},{passive:false});mobileStickBaseEl.addEventListener('touchmove',e=>{e.preventDefault();mobileTouchPoint(e);},{passive:false});
