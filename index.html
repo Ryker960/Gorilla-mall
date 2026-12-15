@@ -256,7 +256,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  for(let x=-12;x<=12;x+=6)for(let z=-12;z<=12;z+=6){let l=document.createElement('a-entity');l.setAttribute('position',[x,7.35,z].join(' '));let bulb=document.createElement('a-sphere');bulb.setAttribute('radius','.13');bulb.setAttribute('material','color:#fff1c2;emissive:#ffd77a;emissiveIntensity:1.8');l.appendChild(bulb);let light=document.createElement('a-entity');light.setAttribute('light','type:point;color:#ffe2ad;intensity:.48;distance:10;decay:2');l.appendChild(light);lights.appendChild(l);}
  // Build simple world-space AABB colliders for all data-solid primitives.
  const colliders=[];
- function collect(){colliders.length=0;document.querySelectorAll('[data-solid]').forEach(el=>{let mesh=el.getObject3D('mesh');if(!mesh)return;el.object3D.updateMatrixWorld(true);let b=new THREE.Box3().setFromObject(el.object3D);if(Number.isFinite(b.min.x))colliders.push({min:b.min.clone(),max:b.max.clone()});});}
+ function collect(){colliders.length=0;document.querySelectorAll('[data-solid]').forEach(el=>{if(!el.object3D.visible)return;let mesh=el.getObject3D('mesh');if(!mesh)return;el.object3D.updateMatrixWorld(true);let b=new THREE.Box3().setFromObject(el.object3D);if(Number.isFinite(b.min.x))colliders.push({min:b.min.clone(),max:b.max.clone()});});}
  scene.addEventListener('loaded',()=>setTimeout(collect,900));setTimeout(collect,1800);
  function closestPoint(p,b){return V(clamp(p.x,b.min.x,b.max.x),clamp(p.y,b.min.y,b.max.y),clamp(p.z,b.min.z,b.max.z));}
  function hitSphere(p,r,b){const q=closestPoint(p,b);return p.distanceToSquared(q)<r*r;}
@@ -1011,7 +1011,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  const pkPortal=document.createElement('a-torus');pkPortal.setAttribute('position','-14.5 1.15 -14.9');pkPortal.setAttribute('radius','0.72');pkPortal.setAttribute('radius-tubular','.09');pkPortal.setAttribute('color','#ff4bd8');pkPortal.setAttribute('material','emissive:#a50088;emissiveIntensity:1');parkourGroup.appendChild(pkPortal);
  pkText('SECRET PARKOUR',[-14.5,2.25,-14.9],'#ff9bec',4);
  // Suspended challenge arena above the mall: narrow, separated pads with a safe return.
- pkBox('pkArenaFloor',[0,10.8,14],[32,.25,8],'#151a35');
+ // No continuous floor: missed jumps fall into the reset zone.
  pkText('THE IMPOSSIBLE COURSE',[0,16.5,14],'#ff8be8',12);
  pkText('Reach the gold platform. Checkpoint halfway.',[0,15.6,14],'#b9f8ff',8);
  const pkPads=[];
@@ -1044,9 +1044,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   if(p.x>0.5&&p.x<2.8&&p.z>13.5&&p.z<14.7&&pkCheckpoint.x<0){pkCheckpoint={x:1.6,y:16.1,z:14.1};pkSetStatus('CHECKPOINT SAVED!');}
   pkDisappearing.forEach(i=>{
    const pad=pkPads[i],d=Math.hypot(p.x-pad.object3D.position.x,p.z-pad.object3D.position.z);
-   if(d<.62&&p.y>=pad.object3D.position.y+.1&&!pkTimers.has(i)){pkTimers.set(i,3);pad.setAttribute('visible','false');}
+   if(d<.62&&p.y>=pad.object3D.position.y+.1&&!pkTimers.has(i)){pkTimers.set(i,3);pad.setAttribute('visible','false');collect();}
   });
-  for(const [i,t] of pkTimers){const n=t-dt;if(n<=0){pkPads[i].setAttribute('visible','true');pkTimers.delete(i);}else pkTimers.set(i,n);}
+  for(const [i,t] of pkTimers){const n=t-dt;if(n<=0){pkPads[i].setAttribute('visible','true');pkTimers.delete(i);collect();}else pkTimers.set(i,n);}
   if(!pkWin&&p.x>13.6&&p.z>11.7&&p.z<13.7&&p.y>17){pkWin=true;pkActive=false;pkSetStatus('PARKOUR CHAMPION!');try{localStorage.setItem('gorillaMallParkourChampion','true');}catch(e){}}
  }
  AFRAME.registerComponent('secret-parkour-runtime',{tick(t,ms){pkRuntime(Math.min(.05,ms/1000));}});
