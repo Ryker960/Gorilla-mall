@@ -10,8 +10,6 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
 #panel{position:fixed;z-index:5;left:12px;top:12px;padding:11px 13px;max-width:270px;color:#f5f7fa;background:#101820d9;border:1px solid #ffffff30;border-radius:12px;font-size:12px;line-height:1.45;pointer-events:none}
 #panel strong{color:#8ef0cf}#vr{position:fixed;z-index:6;right:12px;top:12px;border:0;border-radius:10px;padding:12px 15px;background:#8ef0cf;color:#10251f;font-weight:800}
 #mobileUI{display:none;position:fixed;inset:0;z-index:99999;pointer-events:none;touch-action:none;font-family:system-ui,Arial}
-#stickBase{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));width:142px;height:142px;border-radius:50%;background:#10251f88;border:2px solid #dfffff99;pointer-events:auto;touch-action:none;user-select:none}
-#stickKnob{position:absolute;left:42px;top:42px;width:54px;height:54px;border-radius:50%;background:#8ef0cfdd;border:2px solid #fff;box-shadow:0 2px 12px #0008;pointer-events:none;will-change:transform}
 #lookPad{position:absolute;left:42%;right:0;top:0;bottom:0;pointer-events:auto;touch-action:none;user-select:none}
 #mobileButtons{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;pointer-events:auto}
 .mobileBtn{border:2px solid #ffffffaa;border-radius:16px;padding:15px 18px;min-width:88px;background:#10251fdd;color:#fff;font-weight:800;font-size:14px;touch-action:none}
@@ -23,7 +21,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
 <body>
 <div id="panel"><strong>GORILLA MALL</strong><br>Desktop: WASD move · mouse look · Space jump<br>Quest: push either controller/hand against surfaces to launch away.<br><small>Procedural materials • custom physics • no downloaded models or textures</small></div>
 <button id="vr">ENTER VR</button>
-<div id="mobileUI" aria-label="Mobile game controls"><div id="lookPad"></div><div id="stickBase"><div id="stickKnob"></div></div><div id="mobileButtons"><button class="mobileBtn" id="jumpBtn">JUMP</button><button class="mobileBtn" id="interactBtn">INTERACT / SLAP</button></div><div id="mobileHint">HOLD LEFT STICK + DRAG TO MOVE · DRAG RIGHT SIDE TO LOOK</div></div>
+<div id="mobileUI" aria-label="Mobile game controls"><div id="lookPad"></div><div id="mobileButtons"><button class="mobileBtn" id="jumpBtn">JUMP</button><button class="mobileBtn" id="interactBtn">INTERACT / SLAP</button></div><div id="mobileHint">DRAG RIGHT SIDE TO LOOK</div></div>
 <a-scene id="scene" renderer="antialias:false; colorManagement:true; physicallyCorrectLights:false; sortObjects:false; precision:mediump" background="color:#b8d9e8" fog="type:linear;color:#c9e0e9;near:28;far:85" vr-mode-ui="enabled:true" webxr="optionalFeatures: local-floor, bounded-floor">
 <a-assets>
  <canvas id="marbleCanvas" width="512" height="512"></canvas>
@@ -463,11 +461,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
     if(this.keys.KeyA||this.keys.ArrowLeft)wish.sub(right);
    }
    const mobileMoving=!inVR&&(Math.abs(mobileInput.x)>.035||Math.abs(mobileInput.z)>.035);
-   if(mobileMoving){wish.addScaledVector(right,mobileInput.x);wish.addScaledVector(forward,-mobileInput.z);}
+   
    if(wish.lengthSq()){
     wish.normalize();
     if(inVR){wish.multiplyScalar(55*dt);this.velocity.x+=wish.x;this.velocity.z+=wish.z;}
-    else if(mobileMoving){this.velocity.x=wish.x*7.2;this.velocity.z=wish.z*7.2;}
+    
     else{wish.multiplyScalar(95*dt);this.velocity.x+=wish.x;this.velocity.z+=wish.z;}
    } else if(!inVR && !mobileMoving && !(this.keys.KeyW||this.keys.KeyA||this.keys.KeyS||this.keys.KeyD||this.keys.ArrowUp||this.keys.ArrowDown||this.keys.ArrowLeft||this.keys.ArrowRight)) {
     this.velocity.x*=Math.pow(.72,dt*60);this.velocity.z*=Math.pow(.72,dt*60);
@@ -1114,51 +1112,12 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  setTimeout(()=>{if(typeof collect==='function')collect();},2200);
 
  // Unified mobile controls: one pointer-event path for touchscreens and styluses.
- const mobileUI=document.querySelector('#mobileUI'),mobileStickBaseEl=document.querySelector('#stickBase'),mobileStickKnobEl=document.querySelector('#stickKnob'),mobileLookPadEl=document.querySelector('#lookPad');
+ const mobileUI=document.querySelector('#mobileUI'),mobileLookPadEl=document.querySelector('#lookPad');
  const mobileJumpBtn=document.querySelector('#jumpBtn'),mobileInteractBtn=document.querySelector('#interactBtn');
  let stickPointer=null,lookPointer=null,lastLook=null,lookLastTime=0;
  function isTouchDevice(){return ('ontouchstart' in window)||navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;}
  function showMobileControls(){mobileUI.style.display=((isTouchDevice()||innerWidth<=900)&&!scene.is('vr-mode'))?'block':'none';}
- function updateStick(x,y){const r=mobileStickBaseEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=x-cx,dy=y-cy;const max=48,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max;}mobileInput.x=dx/max;mobileInput.z=dy/max;mobileStickKnobEl.style.transform='translate('+dx+'px,'+dy+'px)';}
- function resetStick(){stickPointer=null;mobileInput.x=0;mobileInput.z=0;mobileStickKnobEl.style.transform='translate(0,0)';}
-
- // Direct joystick listeners: bind to the joystick itself instead of relying on
- // document hit-testing (which can fail on some Android browsers).
- let activeStickPointer=null,activeStickTouch=null;
- mobileStickBaseEl.style.pointerEvents='auto';
- mobileStickBaseEl.style.touchAction='none';
- mobileStickBaseEl.addEventListener('pointerdown',e=>{
-  if(scene.is('vr-mode'))return;
-  e.preventDefault();activeStickPointer=e.pointerId;
-  try{mobileStickBaseEl.setPointerCapture(e.pointerId);}catch(_){}
-  updateStick(e.clientX,e.clientY);
- },{passive:false});
- mobileStickBaseEl.addEventListener('pointermove',e=>{
-  if(activeStickPointer!==e.pointerId)return;
-  e.preventDefault();updateStick(e.clientX,e.clientY);
- },{passive:false});
- function endStickPointer(e){if(activeStickPointer===e.pointerId){activeStickPointer=null;resetStick();}}
- mobileStickBaseEl.addEventListener('pointerup',endStickPointer);
- mobileStickBaseEl.addEventListener('pointercancel',endStickPointer);
- mobileStickBaseEl.addEventListener('lostpointercapture',()=>{if(activeStickPointer!==null){activeStickPointer=null;resetStick();}});
- // Touch fallback for Android versions that do not dispatch PointerEvents.
- mobileStickBaseEl.addEventListener('touchstart',e=>{
-  if(scene.is('vr-mode')||activeStickTouch!==null)return;
-  const t=e.changedTouches[0];if(!t)return;
-  e.preventDefault();activeStickTouch=t.identifier;updateStick(t.clientX,t.clientY);
- },{passive:false});
- mobileStickBaseEl.addEventListener('touchmove',e=>{
-  if(activeStickTouch===null)return;
-  const t=[...e.changedTouches].find(t=>t.identifier===activeStickTouch);
-  if(t){e.preventDefault();updateStick(t.clientX,t.clientY);}
- },{passive:false});
- const finishStickTouch=e=>{
-  if(activeStickTouch!==null&&[...e.changedTouches].some(t=>t.identifier===activeStickTouch)){
-   activeStickTouch=null;resetStick();
-  }
- };
- mobileStickBaseEl.addEventListener('touchend',finishStickTouch,{passive:false});
- mobileStickBaseEl.addEventListener('touchcancel',finishStickTouch,{passive:false});
+ function resetStick(){mobileInput.x=0;mobileInput.z=0;}
 
  mobileLookPadEl.addEventListener('pointerdown',e=>{if(scene.is('vr-mode')||e.clientX<innerWidth*.42)return;e.preventDefault();lookPointer=e.pointerId;lastLook={x:e.clientX,y:e.clientY};lookLastTime=performance.now();mobileLookPadEl.setPointerCapture(e.pointerId);});
  mobileLookPadEl.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer||!lastLook)return;e.preventDefault();const dx=e.clientX-lastLook.x,dy=e.clientY-lastLook.y;rig.object3D.rotation.y-=dx*.0052;head.object3D.rotation.x=clamp(head.object3D.rotation.x-dy*.0048,-80*Math.PI/180,80*Math.PI/180);lastLook={x:e.clientX,y:e.clientY};lookLastTime=performance.now();});
