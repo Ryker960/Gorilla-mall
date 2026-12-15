@@ -25,7 +25,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
 <div id="mobileUI" aria-label="Mobile game controls"><div id="lookPad"></div><div id="stickBase"><div id="stickKnob"></div></div><div id="mobileButtons"><button class="mobileBtn" id="jumpBtn">JUMP</button><button class="mobileBtn" id="interactBtn">INTERACT / SLAP</button></div><div id="mobileHint">Left stick: move · Right side: look</div></div>
 <a-scene id="scene" renderer="antialias:false; colorManagement:true; physicallyCorrectLights:false; sortObjects:false; precision:mediump" background="color:#b8d9e8" fog="type:linear;color:#c9e0e9;near:28;far:85" vr-mode-ui="enabled:true" webxr="optionalFeatures: local-floor, bounded-floor">
 <a-assets>
- <canvas id="marbleCanvas" width="1024" height="1024"></canvas>
+ <canvas id="marbleCanvas" width="512" height="512"></canvas>
  <canvas id="woodCanvas" width="512" height="512"></canvas>
  <canvas id="metalCanvas" width="512" height="128"></canvas>
  <canvas id="bumpCanvas" width="512" height="512"></canvas>
@@ -412,7 +412,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  bBox(boutique,7.15,.08,.08,neonMat,storeCenter.x,3.12,storeCenter.z+3.36);
  // Neon sign and ceiling lights.
  bBox(boutique,3.6,.82,.09,darkMetal,storeCenter.x,3.02,storeCenter.z+3.27);
- const boutiqueSignCanvas=document.createElement('canvas');boutiqueSignCanvas.width=1024;boutiqueSignCanvas.height=256;const sg=boutiqueSignCanvas.getContext('2d');sg.fillStyle='#101522';sg.fillRect(0,0,1024,256);sg.shadowColor='#ff5ac8';sg.shadowBlur=34;sg.font='bold 112px Arial';sg.textAlign='center';sg.fillStyle='#ffd6f1';sg.fillText('APE & THREAD',512,158);sg.shadowBlur=0;sg.strokeStyle='#ff65c9';sg.lineWidth=8;sg.strokeRect(12,12,1000,232);
+ const boutiqueSignCanvas=document.createElement('canvas');boutiqueSignCanvas.width=512;boutiqueSignCanvas.height=256;const sg=boutiqueSignCanvas.getContext('2d');sg.fillStyle='#101522';sg.fillRect(0,0,1024,256);sg.shadowColor='#ff5ac8';sg.shadowBlur=34;sg.font='bold 112px Arial';sg.textAlign='center';sg.fillStyle='#ffd6f1';sg.fillText('APE & THREAD',512,158);sg.shadowBlur=0;sg.strokeStyle='#ff65c9';sg.lineWidth=8;sg.strokeRect(12,12,1000,232);
  const boutiqueSignTex=new THREE.CanvasTexture(boutiqueSignCanvas);boutiqueSignTex.colorSpace=THREE.SRGBColorSpace;bMesh(boutique,new THREE.PlaneGeometry(3.45,.72),new THREE.MeshBasicMaterial({map:boutiqueSignTex,transparent:true}),V(storeCenter.x,3.02,storeCenter.z+3.21));
  for(let x=-2;x<=2;x+=2)bMesh(boutique,new THREE.BoxGeometry(.9,.035,.16),shelfLight,V(storeCenter.x+x,3.28,storeCenter.z-.5));
  // Illuminated wall shelves and clothing rails.
@@ -786,7 +786,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  });
  // Theater lights are isolated from mall lighting and can be dimmed without blacking out the kiosk.
  const theaterLights=[];
- for(let z of [-4,0,4]){const light=new THREE.PointLight(0xffd8ad,1.15,8);light.position.set(-13.3,7.1,z);theaterRoot.add(light);theaterLights.push(light);}
+ // Theater illumination is supplied by the shared hemisphere and directional lights; no per-room point lights.
  let theaterDim=false,currentMovie=-1;
  function loadCuratedMovie(index){
   const movie=moviePlaylist[index];if(!movie)return;
@@ -877,7 +877,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   const posterTex=new THREE.CanvasTexture(poster);
   tBox(.28,1.8,1.35,tNeon(parseInt(film.color.slice(1),16)),V(cx-4.45,5.45,cz-3.15));
   tPlane(1.12,1.62,new THREE.MeshBasicMaterial({map:posterTex,side:THREE.DoubleSide}),V(cx-4.62,5.45,cz-3.15),{y:Math.PI/2});
-  const glow=new THREE.PointLight(parseInt(film.color.slice(1),16),.8,5);glow.position.set(cx-.3,6.8,cz);theaterRoot.add(glow);
+  // Room color glow is baked into emissive marquee and screen materials.
  }
  const cinemaRoomSpots=[
   [27,-22],[27,-11],[27,0],[27,11],[27,22]
