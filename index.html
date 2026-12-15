@@ -341,7 +341,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   const dt=Math.min(.035,ms/1000);if(dt<=0)return;const p=this.el.object3D.position;
   {
    const inVR=scene.is('vr-mode');
-   const yaw=head.object3D.rotation.y,forward=V(-Math.sin(yaw),0,-Math.cos(yaw)),right=V(Math.cos(yaw),0,-Math.sin(yaw)),wish=V();
+   const yaw=(inVR?head.object3D.rotation.y:rig.object3D.rotation.y+head.object3D.rotation.y),forward=V(-Math.sin(yaw),0,-Math.cos(yaw)),right=V(Math.cos(yaw),0,-Math.sin(yaw)),wish=V();
    let gamepadJump=false;
    if(inVR){
     const session=scene.renderer&&scene.renderer.xr&&scene.renderer.xr.getSession();
@@ -949,7 +949,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  mobileStickBaseEl.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer){e.preventDefault();updateStick(e.clientX,e.clientY);}});
  mobileStickBaseEl.addEventListener('pointerup',e=>{if(e.pointerId===stickPointer)resetStick();});mobileStickBaseEl.addEventListener('pointercancel',resetStick);
  mobileLookPadEl.addEventListener('pointerdown',e=>{if(scene.is('vr-mode')||e.clientX<innerWidth*.42)return;e.preventDefault();lookPointer=e.pointerId;lastLook={x:e.clientX,y:e.clientY};lookLastTime=performance.now();mobileLookPadEl.setPointerCapture(e.pointerId);});
- mobileLookPadEl.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer||!lastLook)return;e.preventDefault();const dx=e.clientX-lastLook.x,dy=e.clientY-lastLook.y;head.object3D.rotation.y-=dx*.0052;head.object3D.rotation.x=clamp(head.object3D.rotation.x-dy*.0048,-1.35,1.35);lastLook={x:e.clientX,y:e.clientY};lookLastTime=performance.now();});
+ mobileLookPadEl.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer||!lastLook)return;e.preventDefault();const dx=e.clientX-lastLook.x,dy=e.clientY-lastLook.y;rig.object3D.rotation.y-=dx*.0052;head.object3D.rotation.x=clamp(head.object3D.rotation.x-dy*.0048,-80*Math.PI/180,80*Math.PI/180);lastLook={x:e.clientX,y:e.clientY};lookLastTime=performance.now();});
  function releaseLook(e){if(e.pointerId===lookPointer){lookPointer=null;lastLook=null;}}mobileLookPadEl.addEventListener('pointerup',releaseLook);mobileLookPadEl.addEventListener('pointercancel',releaseLook);
  mobileJumpBtn.addEventListener('pointerdown',e=>{e.preventDefault();mobileInput.jump=true;mobileJumpBtn.setPointerCapture(e.pointerId);});
  const releaseJump=()=>mobileInput.jump=false;mobileJumpBtn.addEventListener('pointerup',releaseJump);mobileJumpBtn.addEventListener('pointercancel',releaseJump);mobileJumpBtn.addEventListener('lostpointercapture',releaseJump);
@@ -958,8 +958,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  function mobileAction(){if(scene.is('vr-mode'))return;audio.start();const origin=V(),direction=V();head.object3D.getWorldPosition(origin);head.object3D.getWorldDirection(direction);mobileRaycaster.set(origin,direction);mobileRaycaster.far=3.2;const hits=mobileRaycaster.intersectObjects(scene.object3D.children,true);const hit=hits.find(h=>h.object&&h.object.visible);if(!hit){audio.slap();return;}let node=hit.object;while(node&&node!==scene.object3D){if(node.userData&&node.userData.dyeColor&&window.__mallMobileDyeColor){window.__mallMobileDyeColor(node.userData.dyeColor);audio.slap();return;}node=node.parent;}if(window.__mallMobileFoodAction&&window.__mallMobileFoodAction(origin,direction)){audio.slap();return;}if(window.__mallMobileAccessoryAction&&window.__mallMobileAccessoryAction(hit.point)){audio.slap();return;}if(window.__mallMobileArcadeAction&&window.__mallMobileArcadeAction(origin,direction)){audio.slap();return;}let el=hit.object.el;if(el){el.emit('click',{source:'mobile'});el.click?.();}else hit.object.dispatchEvent(new MouseEvent('click',{bubbles:true}));audio.slap();}
  mobileInteractBtn.addEventListener('pointerdown',e=>{e.preventDefault();mobileInteractBtn.setPointerCapture(e.pointerId);mobileAction();});
  showMobileControls();window.addEventListener('resize',showMobileControls);
- scene.addEventListener('enter-vr',()=>{document.body.classList.add('mall-vr');mobileUI.style.display='none';resetStick();mobileInput.jump=false;});
- scene.addEventListener('exit-vr',()=>{document.body.classList.remove('mall-vr');showMobileControls();});
+ const touchDevice=isTouchDevice();
+  // Disable A-Frame gyroscope/magic-window look on touchscreens outside an active VR session.
+  if(touchDevice&&!scene.is('vr-mode'))head.setAttribute('look-controls','enabled: false; magicWindowTrackingEnabled: false; touchEnabled: false');
+  scene.addEventListener('enter-vr',()=>{head.setAttribute('look-controls','enabled: true; magicWindowTrackingEnabled: false; touchEnabled: false');document.body.classList.add('mall-vr');mobileUI.style.display='none';resetStick();mobileInput.jump=false;});
+ scene.addEventListener('exit-vr',()=>{if(touchDevice)head.setAttribute('look-controls','enabled: false; magicWindowTrackingEnabled: false; touchEnabled: false');document.body.classList.remove('mall-vr');showMobileControls();});
  document.addEventListener('pointerdown',()=>audio.start(),{once:true});document.querySelector('#vr').addEventListener('click',()=>{audio.start();scene.enterVR();});
  scene.addEventListener('enter-vr',()=>{audio.start();rig.components['gorilla-move'].velocity.set(0,0,0);});
  // Reduce GPU load on mobile Quest while keeping crisp edges.
