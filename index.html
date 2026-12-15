@@ -217,14 +217,15 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
    const lower=V(-7.15,.12,0),upper=V(-12.55,3.62,0),axis=upper.clone().sub(lower).normalize();
    const length=upper.distanceTo(lower),angle=Math.atan2(axis.y,axis.x),count=22,stepSpacing=length/count;
    const metal=new TH.MeshLambertMaterial({color:0x9ba8b1,metalness:.88,roughness:.3});
-   const treadMat=new TH.MeshLambertMaterial({color:0x68747d,metalness:.72,roughness:.48});
-   const ribMat=new TH.MeshLambertMaterial({color:0xb8c2c9,metalness:.92,roughness:.32});
+   // One textured mesh per moving tread (instead of 13 separate meshes).
+   const treadMat=new TH.MeshLambertMaterial({color:0x68747d,metalness:0,roughness:1});
    const glassMat=new TH.MeshBasicMaterial({color:0x9de7f2,transparent:true,opacity:.25,depthWrite:false,side:TH.FrontSide});
    const rubberCanvas=document.createElement('canvas');rubberCanvas.width=256;rubberCanvas.height=64;
    const rg=rubberCanvas.getContext('2d');rg.fillStyle='#171d21';rg.fillRect(0,0,256,64);
    for(let x=0;x<256;x+=16){rg.fillStyle='#303a40';rg.fillRect(x,0,5,64);rg.fillStyle='#0c1114';rg.fillRect(x+6,0,3,64);}
    const rubberTex=new TH.CanvasTexture(rubberCanvas);rubberTex.wrapS=TH.RepeatWrapping;rubberTex.wrapT=TH.RepeatWrapping;rubberTex.repeat.set(1,1);
-   const rubberMat=new TH.MeshLambertMaterial({color:0x242a2e,metalness:.12,roughness:.38,map:rubberTex});
+   const rubberMat=new TH.MeshLambertMaterial({color:0x242a2e,metalness:0,roughness:1,map:rubberTex});
+   treadMat.map=rubberTex;treadMat.needsUpdate=true;
    const makeBox=(w,h,d,mat,pos,rot=0)=>{const m=new TH.Mesh(new TH.BoxGeometry(w,h,d),mat);m.position.copy(pos);m.rotation.z=rot;m.castShadow=true;m.receiveShadow=true;root.add(m);return m;};
    // Two side-by-side lanes: left lane rises, right lane descends.
    [-.82,.82].forEach((z,laneIndex)=>{
@@ -252,11 +253,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
     // Animated ribbed individual treads. Every tread is a separate moving mesh.
     for(let i=0;i<count;i++){
      const group=new TH.Group();root.add(group);
-     const tread=new TH.Mesh(new TH.BoxGeometry(1.34,.095,.255),treadMat);tread.castShadow=true;tread.receiveShadow=true;group.add(tread);
-     for(let rib=-5;rib<=5;rib++){
-      const bar=new TH.Mesh(new TH.BoxGeometry(1.28,.018,.012),ribMat);bar.position.z=rib*.021;bar.position.y=.056;group.add(bar);
-     }
-     const edge=new TH.Mesh(new TH.BoxGeometry(1.34,.025,.035),new TH.MeshLambertMaterial({color:0xe0b94c,metalness:.55,roughness:.4}));edge.position.y=.045;edge.position.z=.108;group.add(edge);
+     const tread=new TH.Mesh(new TH.BoxGeometry(1.34,.095,.255),treadMat);tread.castShadow=false;tread.receiveShadow=false;group.add(tread);
      this.stepMeshes.push({group,lane:z,dir,index:i,count});
     }
     // Entry plates and directional indicators.
@@ -826,6 +823,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  }
  let theaterTick=0;
  function theaterRuntime(){
+  // Theater hand-hit tests only run while the player is near the original cinema.
+  if(rig.object3D.position.distanceToSquared(theaterRoot.position)>25*25)return;
   const dt=Math.min(.05,arcadeClock.getDelta()||.016);theaterTick+=dt;
   const hands=handEntries();
   posterTargets.forEach(p=>{
