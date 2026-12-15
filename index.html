@@ -39,11 +39,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
 </a-entity>
 <!-- ground level and atrium -->
 <!-- Expanded one-floor footprint: 70m wide x 56m deep, with wide circulation space. -->
-<a-box position="6 -.3 0" width="70" height=".6" depth="56" material="src:#marbleCanvas;repeat:14 12;roughness:.22;metalness:.08" data-solid></a-box>
-<a-box position="6 0 -28" width="70" height="8" depth=".5" color="#dce8ed" data-solid></a-box>
-<a-box position="-29 0 0" width=".5" height="8" depth="56" color="#dce8ed" data-solid></a-box>
-<a-box position="41 0 0" width=".5" height="8" depth="56" color="#dce8ed" data-solid></a-box>
-<a-box position="6 0 28" width="70" height="8" depth=".5" color="#dce8ed" data-solid></a-box>
+<a-box position="6 -.3 0" width="84" height=".6" depth="72" material="src:#marbleCanvas;repeat:14 12;roughness:.22;metalness:.08" data-solid></a-box>
+<a-box position="6 0 -36" width="84" height="8" depth=".5" color="#dce8ed" data-solid></a-box>
+<a-box position="-36 0 0" width=".5" height="8" depth="72" color="#dce8ed" data-solid></a-box>
+<a-box position="48 0 0" width=".5" height="8" depth="72" color="#dce8ed" data-solid></a-box>
+<a-box position="6 0 36" width="84" height="8" depth=".5" color="#dce8ed" data-solid></a-box>
 <!-- Single-floor mall: all upper slabs, collision decks and balcony rails removed. -->
 <!-- giant glass atrium skylight -->
 <a-box position="0 8 0" width="25" height=".12" depth="25" material="shader:flat;color:#a8dff2;opacity:0.25;transparent:true;depthWrite:false;side:front" data-solid></a-box>
@@ -1062,7 +1062,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   // Room color glow is baked into emissive marquee and screen materials.
  }
  const cinemaRoomSpots=[
-  [-12,-13.5],[0,-13.5],[12,-13.5],[-6,13.5],[6,13.5]
+  [-25,-23],[-25,-11.5],[-25,0],[-25,11.5],[-25,23]
  ];
  extraCinemaFilms.forEach((film,i)=>makeCinemaRoom(film,i,cinemaRoomSpots[i][0],cinemaRoomSpots[i][1]));
  // The five additional screening rooms are placed on the same ground level as the main cinema.
