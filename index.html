@@ -38,38 +38,13 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  <a-entity id="rightController" oculus-touch-controls="hand:right" hand-tracking-controls="hand:right;modelColor:#ffbd62" hand-push="hand:right"><a-sphere radius=".095" color="#ffbd62" material="roughness:.25;metalness:.25"></a-sphere></a-entity>
 </a-entity>
 <!-- ground level and atrium -->
-<a-box position="0 -.3 0" width="38" height=".6" depth="38" material="src:#marbleCanvas;repeat:8 8;roughness:.22;metalness:.08" data-solid></a-box>
-<a-box position="0 0 -19" width="38" height="8" depth=".5" color="#dce8ed" data-solid></a-box>
+<!-- Expanded one-floor footprint: 50m wide x 38m deep. -->
+<a-box position="6 -.3 0" width="50" height=".6" depth="38" material="src:#marbleCanvas;repeat:10 8;roughness:.22;metalness:.08" data-solid></a-box>
+<a-box position="6 0 -19" width="50" height="8" depth=".5" color="#dce8ed" data-solid></a-box>
 <a-box position="-19 0 0" width=".5" height="8" depth="38" color="#dce8ed" data-solid></a-box>
-<a-box position="19 0 -10.5" width=".5" height="8" depth="17" color="#dce8ed" data-solid></a-box><a-box position="19 0 10.5" width=".5" height="8" depth="17" color="#dce8ed" data-solid></a-box>
-<a-box position="0 0 19" width="38" height="8" depth=".5" color="#dce8ed" data-solid></a-box>
-<!-- open central void; upper floor is four balcony wings -->
-<a-box position="0 3.8 -13.5" width="34" height=".35" depth="11" material="src:#marbleCanvas;repeat:5 2;roughness:.24" data-solid></a-box>
-<a-box position="0 3.8 13.5" width="34" height=".35" depth="11" material="src:#marbleCanvas;repeat:5 2;roughness:.24" data-solid></a-box>
-<a-box position="-16.5 3.8 0" width="5" height=".35" depth="16" material="src:#marbleCanvas;repeat:2 3;roughness:.24" data-solid></a-box>
- <!-- Stairwell opening: leave center clear for stair exit. -->
- <a-box position="-9.5 3.8 -4.75" width="3" height=".35" depth="6.5" material="src:#marbleCanvas;repeat:2 3;roughness:.24" data-solid></a-box>
- <a-box position="-9.5 3.8 4.75" width="3" height=".35" depth="6.5" material="src:#marbleCanvas;repeat:2 3;roughness:.24" data-solid></a-box>
- <a-box position="-12.5 3.8 -4.75" width="3" height=".35" depth="6.5" material="src:#marbleCanvas;repeat:2 3;roughness:.24" data-solid></a-box>
- <a-box position="-12.5 3.8 4.75" width="3" height=".35" depth="6.5" material="src:#marbleCanvas;repeat:2 3;roughness:.24" data-solid></a-box>
-<a-box position="13.5 3.8 0" width="11" height=".35" depth="16" material="src:#marbleCanvas;repeat:2 3;roughness:.24" data-solid></a-box>
-<!-- Dedicated invisible collision decks reinforce all four upper-floor wings. -->
-<a-box position="0 3.80 -13.5" width="34" height=".36" depth="11" material="shader:flat;transparent:true;opacity:0" data-solid></a-box>
-<a-box position="0 3.80 13.5" width="34" height=".36" depth="11" material="shader:flat;transparent:true;opacity:0" data-solid></a-box>
-<a-box position="-16.5 3.80 0" width="5" height=".36" depth="16" material="shader:flat;transparent:true;opacity:0" data-solid></a-box>
- <!-- Matching collision opening: no invisible slab across stairwell. -->
- <a-box position="-9.5 3.80 -4.75" width="3" height=".36" depth="6.5" material="shader:flat;transparent:true;opacity:0" data-solid></a-box>
- <a-box position="-9.5 3.80 4.75" width="3" height=".36" depth="6.5" material="shader:flat;transparent:true;opacity:0" data-solid></a-box>
- <a-box position="-12.5 3.80 -4.75" width="3" height=".36" depth="6.5" material="shader:flat;transparent:true;opacity:0" data-solid></a-box>
- <a-box position="-12.5 3.80 4.75" width="3" height=".36" depth="6.5" material="shader:flat;transparent:true;opacity:0" data-solid></a-box>
-<a-box position="13.5 3.80 0" width="11" height=".36" depth="16" material="shader:flat;transparent:true;opacity:0" data-solid></a-box>
-<!-- glass balustrades + brushed metal caps -->
-<a-box position="0 4.35 -8" width="27" height="1.05" depth=".12" material="shader:flat;color:#9be6f3;opacity:0.25;transparent:true;depthWrite:false;side:front" data-solid></a-box>
-<a-box position="0 4.9 -8" width="27" height=".09" depth=".2" material="src:#metalCanvas;metalness:.85;roughness:.28"></a-box>
-<a-box position="0 4.35 8" width="27" height="1.05" depth=".12" material="shader:flat;color:#9be6f3;opacity:0.25;transparent:true;depthWrite:false;side:front" data-solid></a-box>
-<a-box position="0 4.9 8" width="27" height=".09" depth=".2" material="src:#metalCanvas;metalness:.85;roughness:.28"></a-box>
-<a-box position="-8 4.35 0" width=".12" height="1.05" depth="16" material="shader:flat;color:#9be6f3;opacity:0.25;transparent:true;depthWrite:false;side:front" data-solid></a-box>
-<a-box position="8 4.35 0" width=".12" height="1.05" depth="16" material="shader:flat;color:#9be6f3;opacity:0.25;transparent:true;depthWrite:false;side:front" data-solid></a-box>
+<a-box position="31 0 0" width=".5" height="8" depth="38" color="#dce8ed" data-solid></a-box>
+<a-box position="6 0 19" width="50" height="8" depth=".5" color="#dce8ed" data-solid></a-box>
+<!-- Single-floor mall: all upper slabs, collision decks and balcony rails removed. -->
 <!-- giant glass atrium skylight -->
 <a-box position="0 8 0" width="25" height=".12" depth="25" material="shader:flat;color:#a8dff2;opacity:0.25;transparent:true;depthWrite:false;side:front" data-solid></a-box>
 <a-box position="0 8.1 -12.5" width="25" height=".18" depth=".25" material="src:#metalCanvas;metalness:.9;roughness:.2"></a-box>
@@ -93,28 +68,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
 <a-cylinder position="-14 2 12" radius=".42" height="4" color="#8b6848" material="src:#woodCanvas;repeat:1 3;roughness:.8" data-solid></a-cylinder>
 <a-cylinder position="14 2 -12" radius=".42" height="4" color="#8b6848" material="src:#woodCanvas;repeat:1 3;roughness:.8" data-solid></a-cylinder>
 <a-entity id="palms"></a-entity>
-<!-- Wide fixed staircase replacing both escalators. -->
-<a-entity id="mallStairs">
- <a-box position="-7.42 0.12 0" width=".48" height=".24" depth="2.25" color="#aeb8c1" data-solid></a-box>
- <a-box position="-7.66 0.24 0" width=".48" height="0.48" depth="2.25" color="#b5c0c9" data-solid></a-box>
- <a-box position="-8.00 0.36 0" width=".48" height="0.72" depth="2.25" color="#c4cdd4" data-solid></a-box>
- <a-box position="-8.34 0.48 0" width=".48" height="0.96" depth="2.25" color="#b5c0c9" data-solid></a-box>
- <a-box position="-8.68 0.60 0" width=".48" height="1.20" depth="2.25" color="#c4cdd4" data-solid></a-box>
- <a-box position="-9.02 0.72 0" width=".48" height="1.44" depth="2.25" color="#b5c0c9" data-solid></a-box>
- <a-box position="-9.36 0.84 0" width=".48" height="1.68" depth="2.25" color="#c4cdd4" data-solid></a-box>
- <a-box position="-9.70 0.96 0" width=".48" height="1.92" depth="2.25" color="#b5c0c9" data-solid></a-box>
- <a-box position="-10.04 1.08 0" width=".48" height="2.16" depth="2.25" color="#c4cdd4" data-solid></a-box>
- <a-box position="-10.38 1.20 0" width=".48" height="2.40" depth="2.25" color="#b5c0c9" data-solid></a-box>
- <a-box position="-10.72 1.32 0" width=".48" height="2.64" depth="2.25" color="#c4cdd4" data-solid></a-box>
- <a-box position="-11.06 1.44 0" width=".48" height="2.88" depth="2.25" color="#b5c0c9" data-solid></a-box>
- <a-box position="-11.40 1.56 0" width=".48" height="3.12" depth="2.25" color="#c4cdd4" data-solid></a-box>
- <a-box position="-11.74 1.68 0" width=".48" height="3.36" depth="2.25" color="#b5c0c9" data-solid></a-box>
- <a-box position="-12.08 1.80 0" width=".48" height="3.60" depth="2.25" color="#c4cdd4" data-solid></a-box>
- <a-box position="-12.42 1.92 0" width=".48" height="3.84" depth="2.25" color="#b5c0c9" data-solid></a-box>
- <a-box position="-12.65 3.82 0" width="2.6" height=".24" depth="2.8" color="#c4cdd4" data-solid></a-box>
- <a-box position="-9.85 1.95 -1.22" width="5.9" height=".12" depth=".12" color="#87949e"></a-box>
- <a-box position="-9.85 1.95 1.22" width="5.9" height=".12" depth=".12" color="#87949e"></a-box>
-</a-entity>
+<!-- One-floor layout: no stairs or escalators. -->
 <!-- shops and glass fronts -->
 <a-entity id="shops">
  <a-box position="-9 1.4 -18.1" width="6" height="2.8" depth=".35" color="#f7b7c8"></a-box><a-text value="LUMIÈRE • FASHION" position="-9 2.95 -17.88" align="center" color="#4c2433" width="8"></a-text>
@@ -190,9 +144,38 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
 <a-box position="3 .55 -4" width="3" height=".4" depth=".8" color="#9b6a50" data-solid></a-box>
 <!-- warm ceiling spotlights -->
 <a-entity id="lights"></a-entity>
-<!-- upper floor display furniture -->
-<a-box position="-13 4.35 -13" width="3" height=".8" depth="1" material="src:#woodCanvas" data-solid></a-box>
-<a-box position="13 4.35 13" width="3" height=".8" depth="1" material="src:#woodCanvas" data-solid></a-box>
+<!-- Former upper-floor display furniture relocated to ground level. -->
+<a-box position="-13 .45 -13" width="3" height=".8" depth="1" material="src:#woodCanvas" data-solid></a-box>
+<a-box position="13 .45 13" width="3" height=".8" depth="1" material="src:#woodCanvas" data-solid></a-box>
+
+
+<!-- EXPANDED RESTAURANT WING: Chick-fil-A, McDonald's and Burger King. -->
+<a-entity id="newRestaurantWing">
+ <a-box position="23.2 3.25 -12" width=".18" height=".65" depth="7.8" color="#b51f32"></a-box>
+ <a-text value="CHICK-FIL-A" position="23.08 3.22 -12" rotation="0 90 0" align="center" color="#fff4e8" width="6"></a-text>
+ <a-box position="25.2 1.05 -12" width="3.8" height=".18" depth="7.2" color="#f7e6d1" data-solid></a-box>
+ <!-- Chick-fil-A Play Place -->
+ <a-box position="27.6 .12 -12" width="5.7" height=".22" depth="7.2" color="#f3c5d2" data-solid></a-box>
+ <a-box position="27.1 .9 -13.8" width="1.25" height="1.5" depth="1.25" color="#e84a62" data-solid></a-box>
+ <a-box position="28.25 1.55 -13.8" width="1.2" height=".3" depth="1.2" color="#ffcf48" data-solid></a-box>
+ <a-cylinder position="26.2 .78 -10.2" rotation="90 0 0" radius=".48" height="1.8" color="#45b9d0" data-solid></a-cylinder>
+ <a-box position="27.3 .65 -9.8" rotation="0 0 -18" width="2.5" height=".16" depth=".85" color="#48a9e8" data-solid></a-box>
+ <a-text value="CHICK-FIL-A PLAY PLACE" position="27.4 2.55 -8.45" rotation="0 180 0" align="center" color="#b51f32" width="5"></a-text>
+ <a-box position="23.2 3.25 0" width=".18" height=".65" depth="7.8" color="#c92825"></a-box>
+ <a-text value="McDONALD'S" position="23.08 3.22 0" rotation="0 90 0" align="center" color="#ffcf35" width="6"></a-text>
+ <a-box position="25.2 1.05 0" width="3.8" height=".18" depth="7.2" color="#f7e6d1" data-solid></a-box>
+ <!-- McDonald's PlayPlace -->
+ <a-box position="27.6 .12 0" width="5.7" height=".22" depth="7.2" color="#f7d66b" data-solid></a-box>
+ <a-box position="26.2 .85 -1.8" width="1.2" height="1.45" depth="1.2" color="#df3c32" data-solid></a-box>
+ <a-box position="27.35 1.5 -1.8" width="1.15" height=".25" depth="1.15" color="#3f9ed8" data-solid></a-box>
+ <a-cylinder position="28.5 .72 1.2" rotation="90 0 0" radius=".5" height="1.7" color="#3f9ed8" data-solid></a-cylinder>
+ <a-box position="27.2 .62 1.9" rotation="0 0 16" width="2.4" height=".16" depth=".85" color="#e84937" data-solid></a-box>
+ <a-text value="McDONALD'S PLAY PLACE" position="27.4 2.55 3.55" rotation="0 180 0" align="center" color="#c92825" width="5"></a-text>
+ <a-box position="23.2 3.25 12" width=".18" height=".65" depth="7.8" color="#f2a33a"></a-box>
+ <a-text value="BURGER KING" position="23.08 3.22 12" rotation="0 90 0" align="center" color="#8b3d20" width="6"></a-text>
+ <a-box position="25.2 1.05 12" width="3.8" height=".18" depth="7.2" color="#f7e6d1" data-solid></a-box>
+ <a-text value="BURGERS • FRIES • SHAKES" position="27.1 2.35 12" rotation="0 90 0" align="center" color="#8b3d20" width="3.5"></a-text>
+</a-entity>
 
 <!-- SECRET ROOM: hidden bookcase entrance in the northwest corner -->
 <a-entity id="secretLounge">
@@ -603,7 +586,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  const audio={ctx:null,master:null,started:false,start(){if(this.started)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;this.ctx=new C();this.master=this.ctx.createGain();this.master.gain.value=.12;this.master.connect(this.ctx.destination);const osc=this.ctx.createOscillator(),gain=this.ctx.createGain(),filter=this.ctx.createBiquadFilter();osc.type='sine';osc.frequency.value=58;filter.type='lowpass';filter.frequency.value=120;gain.gain.value=.08;osc.connect(filter);filter.connect(gain);gain.connect(this.master);osc.start();this.started=true;},slap(){if(!this.ctx)this.start();if(!this.ctx)return;const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain(),d=this.ctx.createDelay(.4),fb=this.ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(55,t+.12);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);d.delayTime.value=.13;fb.gain.value=.2;o.connect(g);g.connect(this.master);g.connect(d);d.connect(fb);fb.connect(d);d.connect(this.master);o.start(t);o.stop(t+.24);}};
 
  // NEON ARCADE: all geometry, carpet, cabinet pixel art, prizes and sounds are generated locally.
- const arcadeRoot=new THREE.Group();arcadeRoot.name='Neon Arcade';scene.object3D.add(arcadeRoot);
+ const arcadeRoot=new THREE.Group();arcadeRoot.name='Neon Arcade';arcadeRoot.position.y=-4;scene.object3D.add(arcadeRoot);
  const mat=(color,metalness=0,roughness=.6,emissive=0x000000,intensity=0)=>new THREE.MeshLambertMaterial({color,metalness,roughness,emissive,emissiveIntensity:intensity});
  const mesh=(geo,material,pos,rot)=>{const m=new THREE.Mesh(geo,material);m.position.copy(pos);if(rot)m.rotation.set(rot.x||0,rot.y||0,rot.z||0);m.castShadow=true;m.receiveShadow=true;arcadeRoot.add(m);return m;};
  const box=(w,h,d,material,pos)=>mesh(new THREE.BoxGeometry(w,h,d),material,pos);
@@ -775,19 +758,19 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  const moviePlaylist=[
   {title:'Lilo & Stitch (2025)',runtime:'1 hr 48 min',url:'',room:'Theater 1'},
  ];
- const theaterRoot=new THREE.Group();theaterRoot.name='Curated Movie Theater';scene.object3D.add(theaterRoot);
+ const theaterRoot=new THREE.Group();theaterRoot.name='Curated Movie Theater';theaterRoot.position.y=-4;scene.object3D.add(theaterRoot);
  const tMat=(color,metalness=.15,roughness=.55,emissive=0x000000,intensity=0)=>new THREE.MeshLambertMaterial({color,metalness,roughness,emissive,emissiveIntensity:intensity});
  const tBox=(w,h,d,material,pos)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.copy(pos);o.castShadow=true;o.receiveShadow=true;theaterRoot.add(o);return o;};
  const tPlane=(w,h,material,pos,rot)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);o.position.copy(pos);o.rotation.set(rot.x||0,rot.y||0,rot.z||0);theaterRoot.add(o);return o;};
  const tNeon=(color)=>tMat(color,.25,.28,color,1.6);
- // Room is placed in the west upper-floor wing, facing the atrium entrance.
+ // Room is placed in the west ground-floor wing, facing the mall atrium.
  tBox(9.8,.18,14,tMat(0x171a2c,.2,.45),V(-13.5,4.02,0));
  tBox(.2,3.5,14,tMat(0x111522),V(-18.35,5.75,0));
  tBox(9.8,3.5,.2,tMat(0x111522),V(-13.5,5.75,-6.9));
  tBox(9.8,3.5,.2,tMat(0x111522),V(-13.5,5.75,6.9));
  tBox(.12,3.5,5.4,tMat(0x111522),V(-8.65,5.75,-4.3));
  tBox(.12,3.5,5.4,tMat(0x111522),V(-8.65,5.75,4.3));
- const mainCinemaSign=document.createElement('a-text');mainCinemaSign.setAttribute('value','GRAND CINEMA • ENTER');mainCinemaSign.setAttribute('position','-8.35 7.15 0');mainCinemaSign.setAttribute('rotation','0 90 0');mainCinemaSign.setAttribute('align','center');mainCinemaSign.setAttribute('color','#ffcf70');mainCinemaSign.setAttribute('width','7');scene.appendChild(mainCinemaSign);
+ const mainCinemaSign=document.createElement('a-text');mainCinemaSign.setAttribute('value','GRAND CINEMA • ENTER');mainCinemaSign.setAttribute('position','-8.35 3.15 0');mainCinemaSign.setAttribute('rotation','0 90 0');mainCinemaSign.setAttribute('align','center');mainCinemaSign.setAttribute('color','#ffcf70');mainCinemaSign.setAttribute('width','7');scene.appendChild(mainCinemaSign);
  // Deep red acoustic wall panels and gold trim.
  for(let z=-5.5;z<=5.6;z+=2.2){
   tBox(.08,2.5,1.45,tMat(0x54233a,.08,.8),V(-18.22,5.7,z));
@@ -806,7 +789,14 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  // Replace the screen's video map until a poster is selected.
  movieScreen.material=standbyMaterial;
  // Tiered seats, aisle lighting and a low stage lip.
- for(let row=0;row<3;row++)for(let col=0;col<5;col++){
+   // Popcorn machine beside the cinema entrance.
+  tBox(.9,.72,.8,tMat(0x8d1b2b,.12,.42),V(-10.2,4.42,-5.55));
+  tBox(.82,.9,.72,tMat(0xd9273e,.1,.32),V(-10.2,5.18,-5.55));
+  tBox(.72,.62,.62,new THREE.MeshLambertMaterial({color:0xffe7b0,transparent:true,opacity:.34}),V(-10.2,5.2,-5.55));
+  for(let i=0;i<18;i++){const px=(i%6)*.105-.26,py=Math.floor(i/6)*.12-.08;tBox(.13,.12,.13,tMat(0xffd34e,.02,.85),V(-10.2+px,5.52+py,-5.55+(i%2)*.1));}
+  tBox(.96,.12,.84,tMat(0xffcf58,.12,.35),V(-10.2,5.73,-5.55));
+  const popLabel=document.createElement('a-text');popLabel.setAttribute('value','FRESH POPCORN');popLabel.setAttribute('position','-10.2 1.92 -5.55');popLabel.setAttribute('align','center');popLabel.setAttribute('color','#ffe28a');popLabel.setAttribute('width','2.2');scene.appendChild(popLabel);
+  for(let row=0;row<3;row++)for(let col=0;col<5;col++){
   const z=-5.0+col*2.5,x=-11.1+row*1.35,y=4.5+row*.22;
   tBox(.92,.38,.82,tMat(0x9d243e,.05,.82),V(x,y,z));
   tBox(.92,.42,.16,tMat(0x5d1428,.05,.8),V(x-.36,y+.28,z));
