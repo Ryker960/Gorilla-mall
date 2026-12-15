@@ -287,7 +287,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   init(){
    this.lanes=[];this.stepMeshes=[];this.railTextures=[];
    const root=this.el.object3D,TH=THREE;
-   const lower=V(-7.15,.12,0),upper=V(-12.55,3.62,0),axis=upper.clone().sub(lower).normalize();
+   const lower=V(-7.15,.12,0),upper=V(-12.55,3.95,0),axis=upper.clone().sub(lower).normalize();
    const length=upper.distanceTo(lower),angle=Math.atan2(axis.y,axis.x),count=22,stepSpacing=length/count;
    const metal=new TH.MeshLambertMaterial({color:0x9ba8b1,metalness:.88,roughness:.3});
    // One textured mesh per moving tread (instead of 13 separate meshes).
@@ -854,7 +854,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  tBox(.2,3.5,14,tMat(0x111522),V(-18.35,5.75,0));
  tBox(9.8,3.5,.2,tMat(0x111522),V(-13.5,5.75,-6.9));
  tBox(9.8,3.5,.2,tMat(0x111522),V(-13.5,5.75,6.9));
- tBox(.12,3.5,14,tMat(0x111522),V(-8.65,5.75,0));
+ tBox(.12,3.5,5.4,tMat(0x111522),V(-8.65,5.75,-4.3));
+ tBox(.12,3.5,5.4,tMat(0x111522),V(-8.65,5.75,4.3));
+ const mainCinemaSign=document.createElement('a-text');mainCinemaSign.setAttribute('value','GRAND CINEMA • ENTER');mainCinemaSign.setAttribute('position','-8.35 7.15 0');mainCinemaSign.setAttribute('rotation','0 90 0');mainCinemaSign.setAttribute('align','center');mainCinemaSign.setAttribute('color','#ffcf70');mainCinemaSign.setAttribute('width','7');scene.appendChild(mainCinemaSign);
  // Deep red acoustic wall panels and gold trim.
  for(let z=-5.5;z<=5.6;z+=2.2){
   tBox(.08,2.5,1.45,tMat(0x54233a,.08,.8),V(-18.22,5.7,z));
@@ -985,7 +987,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   // Room shell, open entry on the west side facing the connecting concourse.
   tBox(10,.18,9,floorMat,V(cx,floorY,cz));
   tBox(10,.18,9,tMat(0x101522),V(cx,7.62,cz));
-  tBox(.18,3.6,9,wallMat,V(cx+5,wallY,cz));
+  tBox(.18,3.6,3.0,wallMat,V(cx+5,wallY,cz-3.0));
+  tBox(.18,3.6,3.0,wallMat,V(cx+5,wallY,cz+3.0));
   tBox(10,3.6,.18,wallMat,V(cx,wallY,cz-4.5));
   tBox(10,3.6,.18,wallMat,V(cx,wallY,cz+4.5));
   // Back screen wall and giant screen.
@@ -1021,13 +1024,10 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   // Room color glow is baked into emissive marquee and screen materials.
  }
  const cinemaRoomSpots=[
-  [27,-22],[27,-11],[27,0],[27,11],[27,22]
+  [-12,-13.5],[0,-13.5],[12,-13.5],[-6,13.5],[6,13.5]
  ];
  extraCinemaFilms.forEach((film,i)=>makeCinemaRoom(film,i,cinemaRoomSpots[i][0],cinemaRoomSpots[i][1]));
- // A lit upper-level concourse joins the existing Lilo & Stitch cinema to the five new rooms.
- tBox(5.4,.18,54,tMat(0x252b3a,.15,.6),V(21.6,4.02,0));
- tBox(.12,.12,54,tNeon(0x00dfff),V(19.1,4.18,0));
- tBox(.12,.12,54,tNeon(0x00dfff),V(24.1,4.18,0));
+ // The five additional rooms are placed on the existing upper-floor wings, within mall bounds.
 
 
 
