@@ -300,7 +300,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  scene.addEventListener('loaded',()=>setTimeout(collect,900));setTimeout(collect,1800);
  function closestPoint(p,b){return V(clamp(p.x,b.min.x,b.max.x),clamp(p.y,b.min.y,b.max.y),clamp(p.z,b.min.z,b.max.z));}
  function hitSphere(p,r,b){const q=closestPoint(p,b);return p.distanceToSquared(q)<r*r;}
- // Fixed staircase replaces the animated escalator system.
+ // Single-floor mall: no staircase or escalator system.
 
   // Hand controller/hand tracking pose -> sphere collider, velocity impulse to player.
  AFRAME.registerComponent('hand-push',{schema:{hand:{default:'left'}},init(){this.prev=null;this.wasTouch=false;},tick(t,ms){
@@ -598,7 +598,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
  for(let x=0;x<512;x+=64){cg.strokeStyle='rgba(35,220,255,.18)';cg.lineWidth=3;cg.beginPath();cg.moveTo(x,0);cg.lineTo(x,512);cg.stroke();}
  const carpetTex=new THREE.CanvasTexture(carpet);carpetTex.wrapS=carpetTex.wrapT=THREE.RepeatWrapping;carpetTex.repeat.set(5,7);
  const arcadeFloor=box(10,.12,14,new THREE.MeshLambertMaterial({map:carpetTex,roughness:1}),V(13.5,4.02,0));
- // Open front at x=8.4; rear and side walls enclose the upper-floor arcade.
+ // Open front at x=8.4; rear and side walls enclose the ground-floor arcade.
  box(.22,3.1,14,mat(0x171629,.15,.55),V(18.45,5.55,0));
  box(10,3.1,.22,mat(0x171629,.15,.55),V(13.5,5.55,-6.9));
  box(10,3.1,.22,mat(0x171629,.15,.55),V(13.5,5.55,6.9));
@@ -948,7 +948,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   [-12,-13.5],[0,-13.5],[12,-13.5],[-6,13.5],[6,13.5]
  ];
  extraCinemaFilms.forEach((film,i)=>makeCinemaRoom(film,i,cinemaRoomSpots[i][0],cinemaRoomSpots[i][1]));
- // The five additional rooms are placed on the existing upper-floor wings, within mall bounds.
+ // The five additional screening rooms are placed on the same ground level as the main cinema.
 
 
 
