@@ -144,7 +144,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
 <a-box position="3 .55 -4" width="3" height=".4" depth=".8" color="#9b6a50" data-solid></a-box>
 <!-- warm ceiling spotlights -->
 <a-entity id="lights"></a-entity>
-<!-- Former upper-floor display furniture relocated to ground level. -->
+<!-- Display furniture is on the ground floor. -->
 <a-box position="-13 .45 -13" width="3" height=".8" depth="1" material="src:#woodCanvas" data-solid></a-box>
 <a-box position="13 .45 13" width="3" height=".8" depth="1" material="src:#woodCanvas" data-solid></a-box>
 
@@ -308,8 +308,6 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;fon
   const p=V();o.getWorldPosition(p);if(!this.prev){this.prev=p.clone();return;}
   const dt=Math.max(.008,Math.min(.04,ms/1000)),delta=p.clone().sub(this.prev),speed=delta.length()/dt;this.lastVelocity=delta.clone().multiplyScalar(1/dt);
   let touching=false;for(const b of colliders){if(hitSphere(p,.14,b)){touching=true;break;}}
-  const escalator=scene.querySelector('#escalators')?.components['escalator-system'];
-  if(escalator&&escalator.handTouches(p,.14))touching=true;
   if(touching&&speed>.22){
    const impulse=delta.clone().multiplyScalar(-1);const n=impulse.length();if(n>.0001){impulse.multiplyScalar(Math.min(.24,n*.9)/n);const move=rig.components['gorilla-move'];if(move){move.velocity.addScaledVector(impulse,Math.min(18,.85/dt));move.velocity.clamp(V(-10,-10,-10),V(10,10,10));}
     if(!this.wasTouch)audio.slap();
